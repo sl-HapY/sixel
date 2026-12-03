@@ -568,7 +568,7 @@
         }
         #editorCanvas {
             display: block; image-rendering: pixelated; image-rendering: crisp-edges;
-            cursor: crosshair; touch-action: none;
+            cursor: default; touch-action: none;
         }
         #gridOverlay {
             position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
@@ -816,11 +816,11 @@
             <!-- Editor Toolbar -->
             <div class="editor-toolbar">
                 <div class="tool-group">
-                    <button type="button" class="solid-button solid-button-icon" data-tool="none" aria-label="Disable Editing (Cursor)" title="Disable Editing (Cursor)">
+                    <button type="button" class="solid-button solid-button-icon active" data-tool="none" aria-label="Disable Editing (Cursor)" title="Disable Editing (Cursor)">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l7.07 17 2.51-7.39L21 11.07z"/></svg>
                     </button>
-
-                    <button type="button" class="solid-button solid-button-icon active" data-tool="pencil" aria-label="Pencil" title="Pencil">
+                    
+                    <button type="button" class="solid-button solid-button-icon" data-tool="pencil" aria-label="Pencil" title="Pencil">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
                     </button>
 
@@ -1355,7 +1355,7 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
         hasWebGPU: false,
         isGenerating: false,
         activeTileIndex: 0,
-        editorTool: "pencil",
+        editorTool: "none",
         showGrid: true,
         isDrawing: false,
         undoStack: [],
