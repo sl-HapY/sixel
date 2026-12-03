@@ -1251,10 +1251,10 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
     const $ = id => document.getElementById(id);
 
     const MODEL_CATALOG = [
-        { id: "l-p1", name: "Best Quality (L-P1)", meta: "8.75M params · patch 1" },
-        { id: "m-p1", name: "Balanced · Recommended (M-P1)", meta: "4.35M params · patch 1" },
-        { id: "m-p2", name: "Fast Patch · Balanced (M-P2)", meta: "4.36M params · patch 2" },
-        { id: "s-p1", name: "Fast · Compact (S-P1)", meta: "1.90M params · patch 1" }
+        { id: "l-p1", name: "Sixel-L-P1", meta: "8.5MB · Best Quality" },
+        { id: "m-p1", name: "Sixel-M-P1", meta: "4.3MB · Balanced" },
+        { id: "m-p2", name: "Sixel-M-P2", meta: "16.6MB · Fast" },
+        { id: "s-p1", name: "Sixel-S-P1", meta: "7.37MB · Fastest" }
     ];
 
     const ICON_DOWNLOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="8 12 12 16 16 12"/><line x1="12" y1="8" x2="12" y2="16"/></svg>';
