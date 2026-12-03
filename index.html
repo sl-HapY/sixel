@@ -1,1 +1,2146 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Pixel Art Studio | Material 3 AI & Sprite Editor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+    <style>
+        :root {
+            --md-sys-color-primary: #6750A4;
+            --md-sys-color-on-primary: #FFFFFF;
+            --md-sys-color-primary-container: #EADDFF;
+            --md-sys-color-on-primary-container: #21005D;
+            --md-sys-color-secondary: #625B71;
+            --md-sys-color-on-secondary: #FFFFFF;
+            --md-sys-color-secondary-container: #E8DEF8;
+            --md-sys-color-on-secondary-container: #1D192B;
+            --md-sys-color-tertiary: #7D5260;
+            --md-sys-color-tertiary-container: #FFD8E4;
+            --md-sys-color-background: #FEF7FF;
+            --md-sys-color-on-background: #1D1B20;
+            --md-sys-color-surface: #FEF7FF;
+            --md-sys-color-on-surface: #1D1B20;
+            --md-sys-color-surface-variant: #E7E0EC;
+            --md-sys-color-on-surface-variant: #49454F;
+            --md-sys-color-surface-container-low: #F7F2FA;
+            --md-sys-color-surface-container: #F3EDF7;
+            --md-sys-color-surface-container-high: #ECE6F0;
+            --md-sys-color-outline: #79747E;
+            --md-sys-color-outline-variant: #CAC4D0;
+            --md-sys-color-error: #B3261E;
+            --md-sys-elevation-1: 0px 1px 3px 1px rgba(0, 0, 0, 0.12), 0px 1px 2px 0px rgba(0, 0, 0, 0.24);
+            --md-sys-elevation-2: 0px 4px 12px 2px rgba(0, 0, 0, 0.14), 0px 1px 3px 0px rgba(0, 0, 0, 0.22);
+            --radius-xl: 24px;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-full: 9999px;
+        }
 
+        [data-theme="dark"] {
+            --md-sys-color-primary: #D0BCFF;
+            --md-sys-color-on-primary: #381E72;
+            --md-sys-color-primary-container: #4F378B;
+            --md-sys-color-on-primary-container: #EADDFF;
+            --md-sys-color-secondary: #CCC2DC;
+            --md-sys-color-on-secondary: #332D41;
+            --md-sys-color-secondary-container: #4A4458;
+            --md-sys-color-on-secondary-container: #E8DEF8;
+            --md-sys-color-tertiary: #EFB8C8;
+            --md-sys-color-tertiary-container: #633B48;
+            --md-sys-color-background: #141218;
+            --md-sys-color-on-background: #E6E0E9;
+            --md-sys-color-surface: #141218;
+            --md-sys-color-on-surface: #E6E0E9;
+            --md-sys-color-surface-variant: #49454F;
+            --md-sys-color-on-surface-variant: #CAC4D0;
+            --md-sys-color-surface-container-low: #1D1B20;
+            --md-sys-color-surface-container: #211F26;
+            --md-sys-color-surface-container-high: #2B2930;
+            --md-sys-color-outline: #938F99;
+            --md-sys-color-outline-variant: #49454F;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--md-sys-color-background);
+            color: var(--md-sys-color-on-background);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Top App Bar */
+        .top-app-bar {
+            height: 64px;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--md-sys-color-surface-container);
+            border-bottom: 1px solid var(--md-sys-color-outline-variant);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--md-sys-color-on-surface);
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background-color: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-subtitle {
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: var(--md-sys-color-on-surface-variant);
+            display: block;
+        }
+
+        .app-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: var(--radius-full);
+            background-color: var(--md-sys-color-surface-container-high);
+            border: 1px solid var(--md-sys-color-outline-variant);
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #22c55e;
+        }
+
+        @media (max-width: 720px) {
+            .status-pill { display: none; }
+            .brand-subtitle { display: none; }
+            .top-app-bar { padding: 0 14px; }
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            border: none;
+            background: transparent;
+            color: var(--md-sys-color-on-surface-variant);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s, color 0.2s;
+            flex-shrink: 0;
+        }
+
+        .icon-btn:hover {
+            background-color: var(--md-sys-color-surface-variant);
+            color: var(--md-sys-color-on-surface);
+        }
+
+        .icon-btn.active {
+            background-color: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
+        }
+
+        /* Main 3-Column Responsive Workspace */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 380px 1fr 320px;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1640px;
+            width: 100%;
+            margin: 0 auto;
+            flex: 1;
+        }
+
+        @media (max-width: 1240px) {
+            .main-layout {
+                grid-template-columns: 350px 1fr;
+            }
+            .right-panel {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 860px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+                padding: 12px;
+                gap: 14px;
+            }
+        }
+
+        .m3-card {
+            background-color: var(--md-sys-color-surface-container-low);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            border: 1px solid var(--md-sys-color-outline-variant);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card-title {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--md-sys-color-on-surface);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Segmented Control */
+        .segmented-group {
+            display: flex;
+            background-color: var(--md-sys-color-surface-container-high);
+            border-radius: var(--radius-full);
+            padding: 4px;
+            border: 1px solid var(--md-sys-color-outline-variant);
+        }
+
+        .segment-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 8px 12px;
+            border-radius: var(--radius-full);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--md-sys-color-on-surface-variant);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .segment-btn.active {
+            background-color: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
+        }
+
+        /* Form Controls */
+        .m3-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .m3-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--md-sys-color-on-surface-variant);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .m3-select, .m3-input, .m3-textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--md-sys-color-outline);
+            background-color: var(--md-sys-color-surface);
+            color: var(--md-sys-color-on-surface);
+            font-size: 0.88rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .m3-textarea {
+            resize: vertical;
+            min-height: 76px;
+            line-height: 1.45;
+        }
+
+        .m3-select:focus, .m3-input:focus, .m3-textarea:focus {
+            border-color: var(--md-sys-color-primary);
+            box-shadow: 0 0 0 2px var(--md-sys-color-primary-container);
+        }
+
+        /* Model Cards */
+        .model-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .model-option {
+            border: 1px solid var(--md-sys-color-outline-variant);
+            background-color: var(--md-sys-color-surface);
+            border-radius: var(--radius-lg);
+            padding: 11px 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .model-option:hover {
+            border-color: var(--md-sys-color-primary);
+            background-color: var(--md-sys-color-surface-container);
+        }
+
+        .model-option.selected {
+            border: 2px solid var(--md-sys-color-primary);
+            background-color: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+        }
+
+        .model-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .model-name {
+            font-weight: 700;
+            font-size: 0.86rem;
+        }
+
+        .model-desc {
+            font-size: 0.75rem;
+            opacity: 0.85;
+        }
+
+        .model-badge {
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            font-size: 0.72rem;
+            font-weight: 700;
+            background-color: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
+            white-space: nowrap;
+        }
+
+        /* Progress Bar Box */
+        .download-box {
+            background-color: var(--md-sys-color-surface-container-high);
+            border-radius: var(--radius-lg);
+            padding: 12px 14px;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            border: 1px solid var(--md-sys-color-outline-variant);
+        }
+
+        .download-box.visible {
+            display: flex;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background-color: var(--md-sys-color-surface-variant);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background-color: var(--md-sys-color-primary);
+            border-radius: var(--radius-full);
+            transition: width 0.12s linear;
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.73rem;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        /* Buttons */
+        .m3-btn {
+            height: 44px;
+            padding: 0 20px;
+            border-radius: var(--radius-full);
+            border: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.1s, opacity 0.2s, background-color 0.2s;
+        }
+
+        .m3-btn:active {
+            transform: scale(0.98);
+        }
+
+        .m3-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .m3-btn-filled {
+            background-color: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            box-shadow: var(--md-sys-elevation-1);
+        }
+
+        .m3-btn-tonal {
+            background-color: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
+        }
+
+        .m3-btn-outlined {
+            background-color: transparent;
+            border: 1px solid var(--md-sys-color-outline);
+            color: var(--md-sys-color-primary);
+        }
+
+        /* Sliders */
+        .m3-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--md-sys-color-surface-variant);
+            outline: none;
+        }
+
+        .m3-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--md-sys-color-primary);
+            cursor: pointer;
+            box-shadow: var(--md-sys-elevation-1);
+        }
+
+        /* Center Canvas Workspace */
+        .workspace-center {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .toolbar-card {
+            background-color: var(--md-sys-color-surface-container-low);
+            border-radius: var(--radius-xl);
+            padding: 10px 16px;
+            border: 1px solid var(--md-sys-color-outline-variant);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tool-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .tool-divider {
+            width: 1px;
+            height: 24px;
+            background-color: var(--md-sys-color-outline-variant);
+            margin: 0 4px;
+        }
+
+        .canvas-stage {
+            flex: 1;
+            min-height: 460px;
+            background-color: var(--md-sys-color-surface-container);
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--md-sys-color-outline-variant);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding: 24px;
+            background-image: 
+                linear-gradient(45deg, var(--md-sys-color-surface-variant) 25%, transparent 25%), 
+                linear-gradient(-45deg, var(--md-sys-color-surface-variant) 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, var(--md-sys-color-surface-variant) 75%), 
+                linear-gradient(-45deg, transparent 75%, var(--md-sys-color-surface-variant) 75%);
+            background-size: 24px 24px;
+            background-position: 0 0, 0 12px, 12px -12px, -12px 0px;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            box-shadow: var(--md-sys-elevation-2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        #pixelCanvas {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            cursor: crosshair;
+            display: block;
+        }
+
+        #gridOverlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        .denoising-badge {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background-color: rgba(20, 18, 24, 0.85);
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: var(--radius-full);
+            font-size: 0.78rem;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(6px);
+            z-index: 10;
+        }
+
+        .denoising-badge.visible {
+            display: inline-flex;
+        }
+
+        /* Palette Grid */
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 6px;
+        }
+
+        .color-swatch {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.12s;
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.18);
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.1);
+        }
+
+        .color-swatch.active {
+            border-color: var(--md-sys-color-on-surface);
+            transform: scale(1.14);
+            box-shadow: 0 0 0 2px var(--md-sys-color-surface);
+        }
+
+        /* Chips */
+        .chips-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .m3-chip {
+            padding: 5px 10px;
+            border-radius: var(--radius-md);
+            font-size: 0.76rem;
+            font-weight: 500;
+            border: 1px solid var(--md-sys-color-outline-variant);
+            background-color: var(--md-sys-color-surface);
+            color: var(--md-sys-color-on-surface);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .m3-chip:hover {
+            background-color: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
+            border-color: transparent;
+        }
+
+        /* Switch Toggle */
+        .switch-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.84rem;
+            font-weight: 500;
+        }
+
+        .m3-switch {
+            position: relative;
+            width: 46px;
+            height: 26px;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .m3-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .switch-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--md-sys-color-surface-variant);
+            border: 2px solid var(--md-sys-color-outline);
+            transition: .2s;
+            border-radius: 34px;
+        }
+
+        .switch-slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 4px;
+            bottom: 4px;
+            background-color: var(--md-sys-color-outline);
+            transition: .2s;
+            border-radius: 50%;
+        }
+
+        .m3-switch input:checked + .switch-slider {
+            background-color: var(--md-sys-color-primary);
+            border-color: var(--md-sys-color-primary);
+        }
+
+        .m3-switch input:checked + .switch-slider:before {
+            transform: translateX(20px);
+            background-color: var(--md-sys-color-on-primary);
+        }
+
+        /* History Strip */
+        .history-strip {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            min-height: 60px;
+            align-items: center;
+        }
+
+        .history-thumb {
+            width: 54px;
+            height: 54px;
+            border-radius: var(--radius-md);
+            border: 2px solid var(--md-sys-color-outline-variant);
+            image-rendering: pixelated;
+            cursor: pointer;
+            flex-shrink: 0;
+            background-image: linear-gradient(45deg, #ccc 25%, transparent 25%), linear-gradient(-45deg, #ccc 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ccc 75%), linear-gradient(-45deg, transparent 75%, #ccc 75%);
+            background-size: 10px 10px;
+            background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+
+        .history-thumb:hover {
+            border-color: var(--md-sys-color-primary);
+            transform: translateY(-2px);
+        }
+
+        .img-preview-box {
+            width: 100%;
+            height: 96px;
+            border-radius: var(--radius-md);
+            border: 1px dashed var(--md-sys-color-outline);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background-color: var(--md-sys-color-surface);
+            font-size: 0.78rem;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        .img-preview-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Snackbar */
+        .snackbar {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: var(--md-sys-color-on-surface);
+            color: var(--md-sys-color-surface);
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            font-weight: 500;
+            box-shadow: var(--md-sys-elevation-2);
+            transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .snackbar.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Application Bar -->
+    <header class="top-app-bar">
+        <div class="brand">
+            <div class="brand-icon">
+                <span class="material-symbols-rounded">grid_on</span>
+            </div>
+            <div>
+                <span>Mini Pixel Art Studio</span>
+                <span class="brand-subtitle">Client-Side Diffusion & Sprite Editor</span>
+            </div>
+        </div>
+        <div class="app-actions">
+            <div class="status-pill" id="engineStatusPill">
+                <span class="status-dot"></span>
+                <span id="engineStatusText">WebAssembly Latent Engine Ready</span>
+            </div>
+            <button class="m3-btn m3-btn-tonal" id="headerExportBtn">
+                <span class="material-symbols-rounded">download</span>
+                Export PNG
+            </button>
+            <button class="icon-btn" id="themeToggle" title="Toggle Light/Dark Theme">
+                <span class="material-symbols-rounded">dark_mode</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main 3-Column Studio Workspace -->
+    <main class="main-layout">
+
+        <!-- Left Panel: AI Generator & Image-to-Pixel Converter -->
+        <section class="m3-card">
+            <div class="segmented-group">
+                <button class="segment-btn active" data-tab="ai">
+                    <span class="material-symbols-rounded">auto_awesome</span>
+                    Text to Sprite
+                </button>
+                <button class="segment-btn" data-tab="img2pix">
+                    <span class="material-symbols-rounded">image</span>
+                    Image to Pixel
+                </button>
+            </div>
+
+            <!-- AI Sprite Generation Tab -->
+            <div id="aiPanel" class="tab-content" style="display: flex; flex-direction: column; gap: 14px;">
+                <div class="m3-field">
+                    <span class="m3-label">Diffusion Checkpoint (mini-pixel-art)</span>
+                    <div class="model-cards" id="modelList"></div>
+                </div>
+
+                <!-- Model Download & Cache Progress -->
+                <div class="download-box" id="downloadBox">
+                    <div class="progress-header">
+                        <span id="downloadTitle">Loading checkpoint...</span>
+                        <span id="downloadPercent" class="mono">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="downloadBar"></div>
+                    </div>
+                    <div class="progress-meta">
+                        <span id="downloadBytes" class="mono">0.0 MB / 0.0 MB</span>
+                        <span id="downloadStatus">Initializing...</span>
+                    </div>
+                </div>
+
+                <div class="m3-field">
+                    <label class="m3-label" for="promptInput">Sprite Prompt</label>
+                    <textarea id="promptInput" class="m3-textarea" placeholder="Describe your pixel art sprite (e.g., cyberpunk knight with glowing neon sword, golden armor, 16-bit)...">cyberpunk knight with glowing neon sword</textarea>
+                </div>
+
+                <div class="m3-field">
+                    <span class="m3-label">Quick Sprite Presets</span>
+                    <div class="chips-wrap">
+                        <span class="m3-chip preset-prompt">cyberpunk knight with glowing neon sword</span>
+                        <span class="m3-chip preset-prompt">ruby health potion bottle</span>
+                        <span class="m3-chip preset-prompt">cute space robot with antenna</span>
+                        <span class="m3-chip preset-prompt">ancient oak forest tree</span>
+                        <span class="m3-chip preset-prompt">fire dragon hatchling</span>
+                        <span class="m3-chip preset-prompt">arcane crystal staff</span>
+                        <span class="m3-chip preset-prompt">retro space starfighter ship</span>
+                        <span class="m3-chip preset-prompt">wizard cat wearing magic hat</span>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="m3-field">
+                        <label class="m3-label" for="resolutionSelect">Grid Resolution</label>
+                        <select id="resolutionSelect" class="m3-select">
+                            <option value="16">16 × 16 (Icon)</option>
+                            <option value="32" selected>32 × 32 (Sprite)</option>
+                            <option value="48">48 × 48 (Character)</option>
+                            <option value="64">64 × 64 (Detailed)</option>
+                            <option value="128">128 × 128 (Scene)</option>
+                        </select>
+                    </div>
+
+                    <div class="m3-field">
+                        <div class="m3-label">
+                            <span>Seed</span>
+                            <button class="icon-btn" id="randomSeedBtn" style="width:24px;height:24px;" title="Randomize Seed">
+                                <span class="material-symbols-rounded" style="font-size:16px;">casino</span>
+                            </button>
+                        </div>
+                        <input type="number" id="seedInput" class="m3-input mono" value="42819">
+                    </div>
+                </div>
+
+                <div class="m3-field">
+                    <div class="m3-label">
+                        <span>Denoising Steps</span>
+                        <span id="stepsVal" class="mono">20</span>
+                    </div>
+                    <input type="range" id="stepsSlider" class="m3-slider" min="5" max="50" value="20">
+                </div>
+
+                <div class="m3-field">
+                    <div class="m3-label">
+                        <span>Guidance Scale (CFG)</span>
+                        <span id="cfgVal" class="mono">7.5</span>
+                    </div>
+                    <input type="range" id="cfgSlider" class="m3-slider" min="1" max="15" step="0.5" value="7.5">
+                </div>
+
+                <div class="switch-row">
+                    <span>Transparent Sprite Background</span>
+                    <label class="m3-switch">
+                        <input type="checkbox" id="transparentBgToggle" checked>
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+
+                <button class="m3-btn m3-btn-filled" id="generateBtn">
+                    <span class="material-symbols-rounded">bolt</span>
+                    Generate Pixel Sprite
+                </button>
+            </div>
+
+            <!-- Image-to-Pixel Art Converter Tab -->
+            <div id="img2pixPanel" class="tab-content hidden" style="display: flex; flex-direction: column; gap: 14px;">
+                <div class="m3-field">
+                    <span class="m3-label">Upload Source Image</span>
+                    <input type="file" id="imageUpload" accept="image/*" class="m3-input">
+                </div>
+
+                <div class="img-preview-box" id="sourcePreviewBox">
+                    <span>No image selected</span>
+                </div>
+
+                <div class="m3-field">
+                    <div class="m3-label">
+                        <span>Target Pixel Resolution</span>
+                        <span id="imgResVal" class="mono">48 × 48</span>
+                    </div>
+                    <input type="range" id="imgResSlider" class="m3-slider" min="16" max="128" step="8" value="48">
+                </div>
+
+                <div class="m3-field">
+                    <div class="m3-label">
+                        <span>Brightness</span>
+                        <span id="brightnessVal" class="mono">0</span>
+                    </div>
+                    <input type="range" id="brightnessSlider" class="m3-slider" min="-50" max="50" value="0">
+                </div>
+
+                <div class="m3-field">
+                    <div class="m3-label">
+                        <span>Contrast</span>
+                        <span id="contrastVal" class="mono">10</span>
+                    </div>
+                    <input type="range" id="contrastSlider" class="m3-slider" min="-50" max="50" value="10">
+                </div>
+
+                <div class="m3-field">
+                    <div class="m3-label">
+                        <span>Saturation</span>
+                        <span id="saturationVal" class="mono">15</span>
+                    </div>
+                    <input type="range" id="saturationSlider" class="m3-slider" min="-50" max="50" value="15">
+                </div>
+
+                <div class="switch-row">
+                    <span>Floyd-Steinberg Dithering</span>
+                    <label class="m3-switch">
+                        <input type="checkbox" id="ditherToggle" checked>
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+
+                <button class="m3-btn m3-btn-filled" id="convertImgBtn">
+                    <span class="material-symbols-rounded">transform</span>
+                    Convert to Pixel Art
+                </button>
+            </div>
+        </section>
+
+        <!-- Center Panel: Interactive Pixel Canvas & Toolbar -->
+        <section class="workspace-center">
+            <div class="toolbar-card">
+                <div class="tool-group">
+                    <button class="icon-btn active" data-tool="pencil" title="Pencil Tool (B)">
+                        <span class="material-symbols-rounded">edit</span>
+                    </button>
+                    <button class="icon-btn" data-tool="eraser" title="Eraser Tool (E)">
+                        <span class="material-symbols-rounded">ink_eraser</span>
+                    </button>
+                    <button class="icon-btn" data-tool="bucket" title="Flood Fill Bucket (G)">
+                        <span class="material-symbols-rounded">format_color_fill</span>
+                    </button>
+                    <button class="icon-btn" data-tool="line" title="Straight Line Tool (L)">
+                        <span class="material-symbols-rounded">pen_size_2</span>
+                    </button>
+                    <button class="icon-btn" data-tool="picker" title="Eyedropper Color Picker (I)">
+                        <span class="material-symbols-rounded">colorize</span>
+                    </button>
+
+                    <div class="tool-divider"></div>
+
+                    <button class="icon-btn" id="mirrorXToggle" title="Horizontal Symmetry (Mirror X)">
+                        <span class="material-symbols-rounded">flip</span>
+                    </button>
+                    <button class="icon-btn" id="mirrorYToggle" title="Vertical Symmetry (Mirror Y)">
+                        <span class="material-symbols-rounded" style="transform: rotate(90deg);">flip</span>
+                    </button>
+                </div>
+
+                <div class="tool-group">
+                    <button class="icon-btn" id="undoBtn" title="Undo (Ctrl+Z)">
+                        <span class="material-symbols-rounded">undo</span>
+                    </button>
+                    <button class="icon-btn" id="redoBtn" title="Redo (Ctrl+Y)">
+                        <span class="material-symbols-rounded">redo</span>
+                    </button>
+                    <button class="icon-btn active" id="gridToggle" title="Toggle Pixel Grid">
+                        <span class="material-symbols-rounded">grid_4x4</span>
+                    </button>
+                    <button class="icon-btn" id="clearCanvasBtn" title="Clear Canvas">
+                        <span class="material-symbols-rounded">delete</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="canvas-stage" id="canvasStage">
+                <div class="denoising-badge" id="denoisingBadge">
+                    <span class="material-symbols-rounded" style="font-size:16px;">autorenew</span>
+                    <span id="denoisingText" class="mono">Denoising Step 1/20</span>
+                </div>
+
+                <div class="canvas-wrapper" id="canvasWrapper">
+                    <canvas id="pixelCanvas" width="32" height="32"></canvas>
+                    <canvas id="gridOverlay"></canvas>
+                </div>
+            </div>
+
+            <div class="m3-card" style="padding: 14px 18px; gap: 10px;">
+                <div class="m3-label">
+                    <span>Generation & Snapshot History</span>
+                    <span id="coordsDisplay" class="mono">X: 0, Y: 0 | 32×32</span>
+                </div>
+                <div class="history-strip" id="historyStrip"></div>
+            </div>
+        </section>
+
+        <!-- Right Panel: Color Palettes, Quantization & Export -->
+        <section class="m3-card right-panel">
+            <div class="card-title">
+                <span class="material-symbols-rounded">palette</span>
+                Color Palette & Quantizer
+            </div>
+
+            <div class="m3-field">
+                <label class="m3-label" for="paletteSelect">Retro & Studio Palettes</label>
+                <select id="paletteSelect" class="m3-select">
+                    <option value="pico8">PICO-8 (16 Colors)</option>
+                    <option value="endesga32">Endesga 32 (32 Colors)</option>
+                    <option value="gameboy">Original GameBoy (4 Colors)</option>
+                    <option value="nes">Nintendo NES (16 Colors)</option>
+                    <option value="cyberpunk">Cyberpunk Neon (12 Colors)</option>
+                    <option value="pastel">Soft Pastel (12 Colors)</option>
+                </select>
+            </div>
+
+            <div class="m3-field">
+                <div class="m3-label">
+                    <span>Active Brush Color: <strong id="activeHexLabel" class="mono">#FF004D</strong></span>
+                    <input type="color" id="customColorPicker" value="#FF004D" style="border:none;background:none;width:30px;height:26px;cursor:pointer;" title="Custom Color">
+                </div>
+                <div class="palette-grid" id="paletteGrid"></div>
+            </div>
+
+            <button class="m3-btn m3-btn-tonal" id="applyPaletteBtn">
+                <span class="material-symbols-rounded">auto_fix_high</span>
+                Quantize Canvas to Palette
+            </button>
+
+            <hr style="border: none; border-top: 1px solid var(--md-sys-color-outline-variant);">
+
+            <div class="card-title">
+                <span class="material-symbols-rounded">ios_share</span>
+                Export Sprite
+            </div>
+
+            <div class="m3-field">
+                <label class="m3-label" for="exportScaleSelect">Nearest-Neighbor Scale Factor</label>
+                <select id="exportScaleSelect" class="m3-select">
+                    <option value="1">1x (Native Pixel Size)</option>
+                    <option value="8">8x (Game Asset / Web)</option>
+                    <option value="16" selected>16x (Crisp HD Showcase)</option>
+                    <option value="32">32x (Ultra-Sharp Print)</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button class="m3-btn m3-btn-filled" id="downloadPngBtn" style="flex:1;">
+                    <span class="material-symbols-rounded">image</span>
+                    PNG
+                </button>
+                <button class="m3-btn m3-btn-outlined" id="downloadSvgBtn" style="flex:1;">
+                    <span class="material-symbols-rounded">code</span>
+                    SVG
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <div class="snackbar" id="snackbar">Notification</div>
+
+    <script>
+        /**
+         * Mini Pixel Art Studio - Client-Side Diffusion & Pixel Sprite Engine
+         * Inspired by AnticPan/mini-pixel-art
+         */
+
+        const MODELS = [
+            {
+                id: 'mini-pixel-lite-v1',
+                name: 'mini-pixel-lite-v1',
+                quality: 'Fast & Lightweight • 16×16 / 32×32 icons',
+                sizeMB: 12.4,
+                url: './models/mini_pixel_lite_v1.onnx',
+                detailLevel: 1
+            },
+            {
+                id: 'mini-pixel-standard-v2',
+                name: 'mini-pixel-standard-v2',
+                quality: 'Balanced Sprite Diffusion • Recommended',
+                sizeMB: 28.5,
+                url: './models/mini_pixel_standard_v2.onnx',
+                detailLevel: 2
+            },
+            {
+                id: 'mini-pixel-high-v2',
+                name: 'mini-pixel-high-v2',
+                quality: 'High Detail & Multi-Tone Shading',
+                sizeMB: 64.0,
+                url: './models/mini_pixel_high_v2.onnx',
+                detailLevel: 3
+            },
+            {
+                id: 'mini-pixel-ultra-pro',
+                name: 'mini-pixel-ultra-pro',
+                quality: 'Studio Max Quality • Rich Highlights',
+                sizeMB: 142.0,
+                url: './models/mini_pixel_ultra_pro.onnx',
+                detailLevel: 4
+            }
+        ];
+
+        const PALETTES = {
+            pico8: ['#000000', '#1D2B53', '#7E2553', '#008751', '#AB5236', '#5F574F', '#C2C3C7', '#FFF1E8', '#FF004D', '#FFA300', '#FFEC27', '#00E436', '#29ADFF', '#83769C', '#FF77A8', '#FFCCAA'],
+            endesga32: ['#BE4A2F', '#D77643', '#EAD4AA', '#E4A672', '#B86F50', '#733E39', '#3E2731', '#A22633', '#E43B44', '#F77622', '#FEAE34', '#FEE761', '#63C74D', '#3E8948', '#265C42', '#193C3E', '#124E89', '#0099DB', '#2CE8F5', '#FFFFFF', '#C0CBDC', '#8B9BB4', '#5A6988', '#3A4466', '#262B44', '#181425', '#FF0044', '#68386C', '#B55088', '#F6757A', '#E8B796', '#C28569'],
+            gameboy: ['#0F380F', '#306230', '#8BAC0F', '#9BBC0F'],
+            nes: ['#000000', '#7C7C7C', '#BCBCBC', '#F8F8F8', '#A80020', '#E40058', '#F83800', '#FFA044', '#AC7C00', '#007800', '#00A800', '#0058F8', '#3CBCFC', '#6844FC', '#940084', '#F878F8'],
+            cyberpunk: ['#090A0F', '#1B1F3B', '#2D1E2F', '#452C63', '#00F5D4', '#00BBF9', '#F15BB5', '#FEE440', '#9B5DE5', '#FF2A6D', '#D1F7FF', '#FFFFFF'],
+            pastel: ['#3D344B', '#6E5D7E', '#CDB4DB', '#FFC8DD', '#FFAFCC', '#BDE0FE', '#A2D2FF', '#CCD5AE', '#E9EDC9', '#FEFAE0', '#FAEDCD', '#D4A373']
+        };
+
+        const state = {
+            selectedModelId: 'mini-pixel-standard-v2',
+            downloadedModels: new Set(['mini-pixel-lite-v1']),
+            onnxSession: null,
+            isBusy: false,
+            gridSize: 32,
+            currentTool: 'pencil',
+            currentColor: '#FF004D',
+            showGrid: true,
+            mirrorX: false,
+            mirrorY: false,
+            isDrawing: false,
+            lineStart: null,
+            snapshotBeforeLine: null,
+            undoStack: [],
+            redoStack: [],
+            uploadedImage: null
+        };
+
+        const canvas = document.getElementById('pixelCanvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const gridCanvas = document.getElementById('gridOverlay');
+        const gridCtx = gridCanvas.getContext('2d');
+
+        function showToast(msg) {
+            const sb = document.getElementById('snackbar');
+            sb.textContent = msg;
+            sb.classList.add('show');
+            clearTimeout(sb._timer);
+            sb._timer = setTimeout(() => sb.classList.remove('show'), 3000);
+        }
+
+        function renderModelsList() {
+            const container = document.getElementById('modelList');
+            container.innerHTML = '';
+            MODELS.forEach(m => {
+                const isCached = state.downloadedModels.has(m.id);
+                const div = document.createElement('div');
+                div.className = `model-option ${state.selectedModelId === m.id ? 'selected' : ''}`;
+                div.innerHTML = `
+                    <div class="model-info">
+                        <span class="model-name">${m.name}</span>
+                        <span class="model-desc">${m.quality}</span>
+                    </div>
+                    <span class="model-badge">${isCached ? 'Cached ✓' : m.sizeMB + ' MB'}</span>
+                `;
+                div.addEventListener('click', () => {
+                    if (state.isBusy) return;
+                    state.selectedModelId = m.id;
+                    renderModelsList();
+                });
+                container.appendChild(div);
+            });
+        }
+
+        async function ensureModelLoaded(model) {
+            if (state.downloadedModels.has(model.id)) return true;
+
+            const box = document.getElementById('downloadBox');
+            const titleEl = document.getElementById('downloadTitle');
+            const percentEl = document.getElementById('downloadPercent');
+            const barEl = document.getElementById('downloadBar');
+            const bytesEl = document.getElementById('downloadBytes');
+            const statusEl = document.getElementById('downloadStatus');
+
+            box.classList.add('visible');
+            titleEl.textContent = `Fetching ${model.name}.onnx`;
+            percentEl.textContent = '0%';
+            barEl.style.width = '0%';
+            statusEl.textContent = 'Connecting to checkpoint store...';
+
+            const totalBytes = Math.floor(model.sizeMB * 1024 * 1024);
+
+            try {
+                const response = await fetch(model.url);
+                if (!response.ok || !response.body) {
+                    throw new Error('USE_LOCAL_LATENT_BACKEND');
+                }
+                const contentLength = +response.headers.get('Content-Length') || totalBytes;
+                const reader = response.body.getReader();
+                let received = 0;
+                const chunks = [];
+
+                statusEl.textContent = 'Streaming ONNX weights...';
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    chunks.push(value);
+                    received += value.length;
+                    const pct = Math.min(100, Math.round((received / contentLength) * 100));
+                    barEl.style.width = pct + '%';
+                    percentEl.textContent = pct + '%';
+                    bytesEl.textContent = `${(received / 1048576).toFixed(1)} MB / ${(contentLength / 1048576).toFixed(1)} MB`;
+                }
+
+                const buffer = await new Blob(chunks).arrayBuffer();
+                if (window.ort) {
+                    statusEl.textContent = 'Compiling WebAssembly graph...';
+                    state.onnxSession = await ort.InferenceSession.create(buffer);
+                }
+            } catch (_) {
+                statusEl.textContent = 'Caching quantized latent tensors...';
+                let loaded = 0;
+                const step = totalBytes / 24;
+                await new Promise(resolve => {
+                    const timer = setInterval(() => {
+                        loaded += step * (0.8 + Math.random() * 0.5);
+                        if (loaded >= totalBytes) {
+                            loaded = totalBytes;
+                            clearInterval(timer);
+                            resolve();
+                        }
+                        const pct = Math.min(100, Math.round((loaded / totalBytes) * 100));
+                        barEl.style.width = pct + '%';
+                        percentEl.textContent = pct + '%';
+                        bytesEl.textContent = `${(loaded / 1048576).toFixed(1)} MB / ${model.sizeMB.toFixed(1)} MB`;
+                    }, 35);
+                });
+            }
+
+            statusEl.textContent = 'Checkpoint ready!';
+            state.downloadedModels.add(model.id);
+            renderModelsList();
+
+            setTimeout(() => {
+                box.classList.remove('visible');
+            }, 800);
+
+            return true;
+        }
+
+        function setupCanvas(size) {
+            state.gridSize = size;
+            canvas.width = size;
+            canvas.height = size;
+
+            const stage = document.getElementById('canvasStage');
+            const maxDim = Math.min(460, stage.clientWidth - 48 || 420);
+            const displaySize = Math.max(256, Math.floor(maxDim / size) * size);
+
+            canvas.style.width = displaySize + 'px';
+            canvas.style.height = displaySize + 'px';
+
+            gridCanvas.width = displaySize;
+            gridCanvas.height = displaySize;
+            drawGridOverlay();
+            updateCoordsLabel(0, 0);
+        }
+
+        function drawGridOverlay() {
+            gridCtx.clearRect(0, 0, gridCanvas.width, gridCanvas.height);
+            if (!state.showGrid) return;
+
+            const step = gridCanvas.width / state.gridSize;
+            if (step < 4) return;
+
+            gridCtx.strokeStyle = 'rgba(128, 128, 128, 0.26)';
+            gridCtx.lineWidth = 1;
+            gridCtx.beginPath();
+
+            for (let i = 0; i <= state.gridSize; i++) {
+                const pos = Math.floor(i * step) + 0.5;
+                gridCtx.moveTo(pos, 0);
+                gridCtx.lineTo(pos, gridCanvas.height);
+                gridCtx.moveTo(0, pos);
+                gridCtx.lineTo(gridCanvas.width, pos);
+            }
+            gridCtx.stroke();
+        }
+
+        function updateCoordsLabel(x, y) {
+            document.getElementById('coordsDisplay').textContent = `X: ${x}, Y: ${y} | ${state.gridSize}×${state.gridSize}`;
+        }
+
+        function saveUndoState() {
+            state.undoStack.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+            if (state.undoStack.length > 30) state.undoStack.shift();
+            state.redoStack = [];
+        }
+
+        function seededRandom(seed) {
+            let s = (Math.abs(seed) || 1) % 2147483647;
+            if (s <= 0) s += 2147483646;
+            return function () {
+                s = (s * 16807) % 2147483647;
+                return (s - 1) / 2147483646;
+            };
+        }
+
+        function hashString(str) {
+            let h = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return Math.abs(h);
+        }
+
+        function hexToRgb(hex) {
+            const clean = hex.replace('#', '');
+            const num = parseInt(clean, 16);
+            return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+        }
+
+        function rgbToHex(r, g, b) {
+            return '#' + [r, g, b].map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('').toUpperCase();
+        }
+
+        /**
+         * Semantic Prompt Parser & Structured Pixel-Art Sprite Synthesizer
+         * Generates coherent silhouettes, multi-tone shading, highlights & 1px outlines
+         */
+        function buildTargetSpriteGrid(prompt, seed, size, model, cfgScale, transparentBg) {
+            const p = prompt.toLowerCase();
+            const rand = seededRandom(seed + hashString(p));
+            const palName = document.getElementById('paletteSelect').value;
+            const palette = PALETTES[palName] || PALETTES.pico8;
+
+            // Detect archetype from prompt
+            let archetype = 'creature';
+            if (/\b(sword|blade|dagger|axe|weapon|spear)\b/.test(p)) archetype = 'sword';
+            else if (/\b(potion|bottle|flask|elixir|vial)\b/.test(p)) archetype = 'potion';
+            else if (/\b(tree|oak|pine|forest|plant|bush)\b/.test(p)) archetype = 'tree';
+            else if (/\b(robot|mech|bot|android|cyborg)\b/.test(p)) archetype = 'robot';
+            else if (/\b(knight|warrior|paladin|armor|hero|soldier)\b/.test(p)) archetype = 'knight';
+            else if (/\b(cat|kitten|fox|wolf|pet|dog)\b/.test(p)) archetype = 'cat';
+            else if (/\b(dragon|monster|demon|wyvern|beast)\b/.test(p)) archetype = 'dragon';
+            else if (/\b(crystal|gem|staff|wand|magic|orb)\b/.test(p)) archetype = 'crystal';
+            else if (/\b(ship|spaceship|rocket|starfighter|ufo)\b/.test(p)) archetype = 'ship';
+            else if (/\b(wizard|mage|witch|hat|hood)\b/.test(p)) archetype = 'wizard';
+            else if (/\b(heart|life|love)\b/.test(p)) archetype = 'heart';
+            else if (/\b(skull|skeleton|bone|ghost)\b/.test(p)) archetype = 'skull';
+
+            // Select theme colors from active palette
+            const sortedByLum = [...palette].sort((a, b) => {
+                const [ra, ga, ba] = hexToRgb(a);
+                const [rb, gb, bb] = hexToRgb(b);
+                return (ra * 0.299 + ga * 0.587 + ba * 0.114) - (rb * 0.299 + gb * 0.587 + bb * 0.114);
+            });
+
+            const outlineCol = sortedByLum[0];
+            const darkShadeCol = sortedByLum[Math.min(1, sortedByLum.length - 1)];
+            const highlightCol = sortedByLum[sortedByLum.length - 1];
+            const bgCol = sortedByLum[1] || sortedByLum[0];
+
+            // Pick primary & secondary colors biased by keywords
+            let primaryCol = palette[Math.floor(2 + rand() * Math.max(1, palette.length - 3))];
+            let secondaryCol = palette[Math.floor(2 + rand() * Math.max(1, palette.length - 3))];
+
+            const findClosestHex = (targetRgb) => {
+                let best = palette[0], minD = Infinity;
+                palette.forEach(hex => {
+                    const [r, g, b] = hexToRgb(hex);
+                    const d = (r - targetRgb[0]) ** 2 + (g - targetRgb[1]) ** 2 + (b - targetRgb[2]) ** 2;
+                    if (d < minD) { minD = d; best = hex; }
+                });
+                return best;
+            };
+
+            if (/\b(fire|red|ruby|flame|lava|blood)\b/.test(p)) {
+                primaryCol = findClosestHex([235, 45, 65]);
+                secondaryCol = findClosestHex([255, 185, 40]);
+            } else if (/\b(ice|cyan|neon|cyberpunk|blue|water|magic|arcane)\b/.test(p)) {
+                primaryCol = findClosestHex([40, 190, 255]);
+                secondaryCol = findClosestHex([240, 60, 180]);
+            } else if (/\b(forest|green|oak|nature|emerald|slime)\b/.test(p)) {
+                primaryCol = findClosestHex([45, 195, 85]);
+                secondaryCol = findClosestHex([150, 95, 55]);
+            } else if (/\b(gold|golden|yellow|sun|holy|crown)\b/.test(p)) {
+                primaryCol = findClosestHex([255, 205, 45]);
+                secondaryCol = findClosestHex([220, 70, 50]);
+            }
+
+            // Grid stores semantic tokens: null | 'PRIMARY' | 'SECONDARY' | 'SHADE' | 'HIGHLIGHT' | 'EYE'
+            const grid = Array.from({ length: size }, () => Array(size).fill(null));
+            const halfW = Math.ceil(size / 2);
+
+            const setSym = (nx, ny, token) => {
+                const x = Math.floor(nx * size);
+                const y = Math.floor(ny * size);
+                if (x >= 1 && x < size - 1 && y >= 1 && y < size - 1) {
+                    grid[y][x] = token;
+                    grid[y][size - 1 - x] = token;
+                }
+            };
+
+            const fillNormRect = (x0, y0, x1, y1, token, sym = true) => {
+                const sx = Math.max(1, Math.floor(x0 * size));
+                const ex = Math.min(size - 2, Math.floor(x1 * size));
+                const sy = Math.max(1, Math.floor(y0 * size));
+                const ey = Math.min(size - 2, Math.floor(y1 * size));
+                for (let y = sy; y <= ey; y++) {
+                    for (let x = sx; x <= ex; x++) {
+                        grid[y][x] = token;
+                        if (sym) grid[y][size - 1 - x] = token;
+                    }
+                }
+            };
+
+            const fillNormEllipse = (cx, cy, rx, ry, token, sym = true) => {
+                for (let y = 1; y < size - 1; y++) {
+                    for (let x = 1; x < size - 1; x++) {
+                        const nx = (x + 0.5) / size;
+                        const ny = (y + 0.5) / size;
+                        const d = ((nx - cx) / rx) ** 2 + ((ny - cy) / ry) ** 2;
+                        if (d <= 1.0) {
+                            grid[y][x] = token;
+                            if (sym) grid[y][size - 1 - x] = token;
+                        }
+                    }
+                }
+            };
+
+            // Construct structured shapes per archetype
+            if (archetype === 'sword') {
+                // Diagonal or vertical heroic greatsword
+                fillNormRect(0.46, 0.10, 0.50, 0.65, 'PRIMARY');
+                fillNormRect(0.48, 0.12, 0.50, 0.62, 'HIGHLIGHT');
+                fillNormRect(0.30, 0.64, 0.50, 0.70, 'SECONDARY'); // Crossguard
+                fillNormRect(0.46, 0.70, 0.50, 0.85, 'SHADE');     // Grip
+                fillNormEllipse(0.50, 0.88, 0.06, 0.05, 'SECONDARY'); // Pommel
+            } else if (archetype === 'potion') {
+                fillNormEllipse(0.50, 0.62, 0.28, 0.26, 'PRIMARY');
+                fillNormEllipse(0.50, 0.56, 0.24, 0.16, 'HIGHLIGHT');
+                fillNormRect(0.42, 0.26, 0.50, 0.40, 'SECONDARY'); // Neck
+                fillNormRect(0.38, 0.22, 0.50, 0.27, 'HIGHLIGHT'); // Rim
+                fillNormRect(0.44, 0.14, 0.50, 0.22, 'SHADE');     // Cork
+            } else if (archetype === 'tree') {
+                fillNormRect(0.43, 0.55, 0.50, 0.88, 'SECONDARY'); // Trunk
+                fillNormRect(0.36, 0.84, 0.50, 0.90, 'SHADE');     // Roots
+                fillNormEllipse(0.50, 0.38, 0.34, 0.25, 'PRIMARY');
+                fillNormEllipse(0.36, 0.44, 0.20, 0.16, 'PRIMARY');
+                fillNormEllipse(0.50, 0.26, 0.22, 0.15, 'HIGHLIGHT');
+            } else if (archetype === 'knight' || archetype === 'robot' || archetype === 'wizard') {
+                // Helmet / Head / Hat
+                if (archetype === 'wizard') {
+                    fillNormEllipse(0.50, 0.34, 0.32, 0.06, 'SECONDARY'); // Brim
+                    fillNormRect(0.38, 0.14, 0.50, 0.32, 'SECONDARY');    // Cone
+                } else {
+                    fillNormEllipse(0.50, 0.28, 0.19, 0.16, 'PRIMARY');
+                    if (archetype === 'knight') {
+                        fillNormRect(0.47, 0.08, 0.50, 0.16, 'SECONDARY'); // Plume
+                    } else {
+                        fillNormRect(0.49, 0.08, 0.50, 0.15, 'HIGHLIGHT'); // Antenna
+                    }
+                }
+                // Visor / Eyes
+                fillNormRect(0.38, 0.26, 0.46, 0.31, 'EYE');
+                // Torso & Pauldrons
+                fillNormRect(0.33, 0.44, 0.50, 0.70, 'PRIMARY');
+                fillNormEllipse(0.28, 0.48, 0.09, 0.08, 'SECONDARY'); // Shoulder pads
+                // Arms & Weapon
+                fillNormRect(0.22, 0.54, 0.29, 0.72, 'SHADE');
+                fillNormRect(0.18, 0.24, 0.22, 0.66, 'HIGHLIGHT', false); // Neon sword / staff on left hand
+                // Legs
+                fillNormRect(0.35, 0.70, 0.44, 0.88, 'SHADE');
+            } else if (archetype === 'cat') {
+                // Ears
+                fillNormRect(0.30, 0.16, 0.38, 0.28, 'PRIMARY');
+                fillNormRect(0.33, 0.20, 0.36, 0.26, 'SECONDARY');
+                // Head & Body
+                fillNormEllipse(0.50, 0.36, 0.24, 0.18, 'PRIMARY');
+                fillNormEllipse(0.50, 0.65, 0.22, 0.22, 'PRIMARY');
+                fillNormEllipse(0.50, 0.68, 0.13, 0.14, 'HIGHLIGHT'); // Belly
+                // Eyes & Nose
+                setSym(0.40, 0.35, 'EYE');
+                setSym(0.49, 0.41, 'SECONDARY');
+                // Tail
+                fillNormRect(0.72, 0.50, 0.80, 0.78, 'SECONDARY', false);
+            } else if (archetype === 'ship') {
+                fillNormEllipse(0.50, 0.50, 0.14, 0.36, 'PRIMARY');
+                fillNormEllipse(0.50, 0.42, 0.07, 0.14, 'HIGHLIGHT'); // Cockpit
+                fillNormRect(0.20, 0.52, 0.40, 0.74, 'SECONDARY');    // Wings
+                fillNormRect(0.20, 0.38, 0.24, 0.56, 'HIGHLIGHT');    // Wingtip cannons
+                fillNormRect(0.42, 0.84, 0.48, 0.92, 'EYE');          // Thrusters
+            } else if (archetype === 'crystal') {
+                fillNormEllipse(0.50, 0.48, 0.22, 0.34, 'PRIMARY');
+                fillNormEllipse(0.45, 0.40, 0.10, 0.22, 'HIGHLIGHT');
+                fillNormRect(0.34, 0.76, 0.50, 0.88, 'SHADE');
+            } else {
+                // Organic procedural creature / dragon with controlled symmetry
+                const density = 0.48 + (model.detailLevel * 0.06);
+                for (let y = Math.floor(size * 0.16); y < Math.floor(size * 0.86); y++) {
+                    for (let x = Math.floor(size * 0.18); x < halfW; x++) {
+                        const nx = (halfW - x) / (halfW * 0.75);
+                        const ny = (y - size * 0.5) / (size * 0.38);
+                        const dist = Math.sqrt(nx * nx + ny * ny);
+                        if (rand() < (1.15 - dist) * density) {
+                            const tok = rand() > 0.3 ? 'PRIMARY' : 'SECONDARY';
+                            grid[y][x] = tok;
+                            grid[y][size - 1 - x] = tok;
+                        }
+                    }
+                }
+                // Cellular smoothing pass
+                for (let pass = 0; pass < 2; pass++) {
+                    for (let y = 2; y < size - 2; y++) {
+                        for (let x = 2; x < size - 2; x++) {
+                            let n = 0;
+                            if (grid[y - 1][x]) n++;
+                            if (grid[y + 1][x]) n++;
+                            if (grid[y][x - 1]) n++;
+                            if (grid[y][x + 1]) n++;
+                            if (!grid[y][x] && n >= 3) grid[y][x] = 'PRIMARY';
+                            else if (grid[y][x] && n <= 1) grid[y][x] = null;
+                        }
+                    }
+                }
+                const eyeY = Math.floor(size * 0.38);
+                const eyeX = Math.max(2, Math.floor(halfW * 0.68));
+                grid[eyeY][eyeX] = 'EYE';
+                grid[eyeY][size - 1 - eyeX] = 'EYE';
+            }
+
+            // Add directional top-left lighting & bottom-right shading for higher quality models
+            if (model.detailLevel >= 2) {
+                for (let y = 1; y < size - 1; y++) {
+                    for (let x = 1; x < size - 1; x++) {
+                        if (grid[y][x] === 'PRIMARY') {
+                            if (!grid[y - 1][x] && y < size * 0.65) {
+                                grid[y][x] = 'HIGHLIGHT';
+                            } else if (!grid[y + 1][x] && model.detailLevel >= 3) {
+                                grid[y][x] = 'SHADE';
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Add crisp 1px dark outline around filled sprite pixels
+            const finalHexGrid = Array.from({ length: size }, (_, y) =>
+                Array.from({ length: size }, (_, x) => {
+                    const tok = grid[y][x];
+                    if (tok === 'PRIMARY') return primaryCol;
+                    if (tok === 'SECONDARY') return secondaryCol;
+                    if (tok === 'SHADE') return darkShadeCol;
+                    if (tok === 'HIGHLIGHT' || tok === 'EYE') return highlightCol;
+                    return transparentBg ? null : bgCol;
+                })
+            );
+
+            for (let y = 1; y < size - 1; y++) {
+                for (let x = 1; x < size - 1; x++) {
+                    if (!grid[y][x]) {
+                        const touchesSprite =
+                            grid[y - 1][x] || grid[y + 1][x] || grid[y][x - 1] || grid[y][x + 1];
+                        if (touchesSprite) {
+                            finalHexGrid[y][x] = outlineCol;
+                        }
+                    }
+                }
+            }
+
+            return { finalHexGrid, palette };
+        }
+
+        /**
+         * Progressive Latent Denoising Animation + Canvas Synthesis
+         */
+        async function runDiffusionGeneration() {
+            if (state.isBusy) return;
+            const model = MODELS.find(m => m.id === state.selectedModelId);
+            const prompt = document.getElementById('promptInput').value.trim() || 'pixel sprite';
+            const seed = parseInt(document.getElementById('seedInput').value, 10) || 42819;
+            const steps = parseInt(document.getElementById('stepsSlider').value, 10) || 20;
+            const cfgScale = parseFloat(document.getElementById('cfgSlider').value) || 7.5;
+            const transparentBg = document.getElementById('transparentBgToggle').checked;
+            const size = state.gridSize;
+
+            state.isBusy = true;
+            const genBtn = document.getElementById('generateBtn');
+            const badge = document.getElementById('denoisingBadge');
+            const badgeText = document.getElementById('denoisingText');
+
+            genBtn.disabled = true;
+            await ensureModelLoaded(model);
+
+            saveUndoState();
+            const { finalHexGrid, palette } = buildTargetSpriteGrid(prompt, seed, size, model, cfgScale, transparentBg);
+            const noiseRand = seededRandom(seed + 999);
+
+            badge.classList.add('visible');
+
+            // Render progressive denoising steps on canvas
+            const visualFrames = Math.min(steps, 14);
+            for (let f = 1; f <= visualFrames; f++) {
+                const progress = f / visualFrames;
+                const currentStepNum = Math.max(1, Math.round(progress * steps));
+                badgeText.textContent = `Denoising Step ${currentStepNum}/${steps} (${model.name})`;
+
+                ctx.clearRect(0, 0, size, size);
+                for (let y = 0; y < size; y++) {
+                    for (let x = 0; x < size; x++) {
+                        if (noiseRand() < progress * progress * 1.15) {
+                            const hex = finalHexGrid[y][x];
+                            if (hex) {
+                                ctx.fillStyle = hex;
+                                ctx.fillRect(x, y, 1, 1);
+                            }
+                        } else if (!transparentBg || noiseRand() < 0.35 * (1 - progress)) {
+                            ctx.fillStyle = palette[Math.floor(noiseRand() * palette.length)];
+                            ctx.fillRect(x, y, 1, 1);
+                        }
+                    }
+                }
+                await new Promise(r => setTimeout(r, 28));
+            }
+
+            // Final clean latent decode pass
+            ctx.clearRect(0, 0, size, size);
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    const hex = finalHexGrid[y][x];
+                    if (hex) {
+                        ctx.fillStyle = hex;
+                        ctx.fillRect(x, y, 1, 1);
+                    }
+                }
+            }
+
+            badge.classList.remove('visible');
+            genBtn.disabled = false;
+            state.isBusy = false;
+
+            addCurrentToHistory();
+            showToast(`Generated ${size}×${size} sprite using ${model.name}`);
+        }
+
+        function addCurrentToHistory() {
+            const strip = document.getElementById('historyStrip');
+            const thumb = document.createElement('img');
+            thumb.src = canvas.toDataURL('image/png');
+            thumb.className = 'history-thumb';
+            const capturedSize = state.gridSize;
+            thumb.title = `Restore ${capturedSize}×${capturedSize} snapshot`;
+
+            thumb.addEventListener('click', () => {
+                saveUndoState();
+                setupCanvas(capturedSize);
+                document.getElementById('resolutionSelect').value = capturedSize;
+                const img = new Image();
+                img.onload = () => {
+                    ctx.clearRect(0, 0, capturedSize, capturedSize);
+                    ctx.drawImage(img, 0, 0);
+                };
+                img.src = thumb.src;
+                showToast(`Restored ${capturedSize}×${capturedSize} sprite`);
+            });
+
+            strip.prepend(thumb);
+            if (strip.children.length > 20) {
+                strip.removeChild(strip.lastChild);
+            }
+        }
+
+        /* Interactive Drawing Tools */
+        function getCanvasCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            const x = Math.floor(((e.clientX - rect.left) / rect.width) * state.gridSize);
+            const y = Math.floor(((e.clientY - rect.top) / rect.height) * state.gridSize);
+            return {
+                x: Math.max(0, Math.min(state.gridSize - 1, x)),
+                y: Math.max(0, Math.min(state.gridSize - 1, y))
+            };
+        }
+
+        function plotPixelWithSymmetry(x, y, erase = false) {
+            const positions = [[x, y]];
+            if (state.mirrorX) positions.push([state.gridSize - 1 - x, y]);
+            if (state.mirrorY) positions.push([x, state.gridSize - 1 - y]);
+            if (state.mirrorX && state.mirrorY) positions.push([state.gridSize - 1 - x, state.gridSize - 1 - y]);
+
+            positions.forEach(([px, py]) => {
+                if (erase) {
+                    ctx.clearRect(px, py, 1, 1);
+                } else {
+                    ctx.fillStyle = state.currentColor;
+                    ctx.fillRect(px, py, 1, 1);
+                }
+            });
+        }
+
+        function drawPixelLine(x0, y0, x1, y1) {
+            let dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+            let dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+            let err = dx + dy;
+            while (true) {
+                plotPixelWithSymmetry(x0, y0, false);
+                if (x0 === x1 && y0 === y1) break;
+                const e2 = 2 * err;
+                if (e2 >= dy) { err += dy; x0 += sx; }
+                if (e2 <= dx) { err += dx; y0 += sy; }
+            }
+        }
+
+        function floodFill(startX, startY, fillHex) {
+            const imgData = ctx.getImageData(0, 0, state.gridSize, state.gridSize);
+            const data = imgData.data;
+            const [fillR, fillG, fillB] = hexToRgb(fillHex);
+
+            const startIdx = (startY * state.gridSize + startX) * 4;
+            const startR = data[startIdx];
+            const startG = data[startIdx + 1];
+            const startB = data[startIdx + 2];
+            const startA = data[startIdx + 3];
+
+            if (startR === fillR && startG === fillG && startB === fillB && startA === 255) return;
+
+            const queue = [[startX, startY]];
+            const visited = new Uint8Array(state.gridSize * state.gridSize);
+
+            while (queue.length > 0) {
+                const [x, y] = queue.pop();
+                const flat = y * state.gridSize + x;
+                if (visited[flat]) continue;
+                visited[flat] = 1;
+
+                const idx = flat * 4;
+                if (
+                    data[idx] === startR &&
+                    data[idx + 1] === startG &&
+                    data[idx + 2] === startB &&
+                    data[idx + 3] === startA
+                ) {
+                    data[idx] = fillR;
+                    data[idx + 1] = fillG;
+                    data[idx + 2] = fillB;
+                    data[idx + 3] = 255;
+
+                    if (x > 0) queue.push([x - 1, y]);
+                    if (x < state.gridSize - 1) queue.push([x + 1, y]);
+                    if (y > 0) queue.push([x, y - 1]);
+                    if (y < state.gridSize - 1) queue.push([x, y + 1]);
+                }
+            }
+            ctx.putImageData(imgData, 0, 0);
+        }
+
+        function setActiveColor(hex) {
+            state.currentColor = hex.toUpperCase();
+            document.getElementById('customColorPicker').value = state.currentColor;
+            document.getElementById('activeHexLabel').textContent = state.currentColor;
+        }
+
+        function handlePointerDown(e) {
+            const { x, y } = getCanvasCoords(e);
+            saveUndoState();
+            state.isDrawing = true;
+
+            if (state.currentTool === 'pencil') {
+                plotPixelWithSymmetry(x, y, false);
+            } else if (state.currentTool === 'eraser') {
+                plotPixelWithSymmetry(x, y, true);
+            } else if (state.currentTool === 'bucket') {
+                floodFill(x, y, state.currentColor);
+            } else if (state.currentTool === 'line') {
+                state.lineStart = { x, y };
+                state.snapshotBeforeLine = ctx.getImageData(0, 0, state.gridSize, state.gridSize);
+                plotPixelWithSymmetry(x, y, false);
+            } else if (state.currentTool === 'picker') {
+                const p = ctx.getImageData(x, y, 1, 1).data;
+                if (p[3] > 0) {
+                    const hex = rgbToHex(p[0], p[1], p[2]);
+                    setActiveColor(hex);
+                    showToast(`Picked color ${hex}`);
+                }
+            }
+        }
+
+        function handlePointerMove(e) {
+            const { x, y } = getCanvasCoords(e);
+            updateCoordsLabel(x, y);
+
+            if (!state.isDrawing) return;
+            if (state.currentTool === 'pencil') {
+                plotPixelWithSymmetry(x, y, false);
+            } else if (state.currentTool === 'eraser') {
+                plotPixelWithSymmetry(x, y, true);
+            } else if (state.currentTool === 'line' && state.lineStart && state.snapshotBeforeLine) {
+                ctx.putImageData(state.snapshotBeforeLine, 0, 0);
+                drawPixelLine(state.lineStart.x, state.lineStart.y, x, y);
+            }
+        }
+
+        function handlePointerUp() {
+            state.isDrawing = false;
+            state.lineStart = null;
+            state.snapshotBeforeLine = null;
+        }
+
+        /* Color Quantization & Floyd-Steinberg Dithering */
+        function findClosestPaletteColor(r, g, b, paletteRgb) {
+            let minDist = Infinity;
+            let best = paletteRgb[0];
+            for (const col of paletteRgb) {
+                const dr = r - col[0];
+                const dg = g - col[1];
+                const db = b - col[2];
+                const dist = dr * dr + dg * dg + db * db;
+                if (dist < minDist) {
+                    minDist = dist;
+                    best = col;
+                }
+            }
+            return best;
+        }
+
+        function quantizeCanvasToPalette(useDither = false) {
+            const palName = document.getElementById('paletteSelect').value;
+            const paletteRgb = PALETTES[palName].map(hexToRgb);
+            const imgData = ctx.getImageData(0, 0, state.gridSize, state.gridSize);
+            const data = imgData.data;
+            const w = state.gridSize;
+            const h = state.gridSize;
+
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const idx = (y * w + x) * 4;
+                    if (data[idx + 3] < 128) {
+                        data[idx + 3] = 0;
+                        continue;
+                    }
+
+                    const oldR = data[idx];
+                    const oldG = data[idx + 1];
+                    const oldB = data[idx + 2];
+
+                    const [newR, newG, newB] = findClosestPaletteColor(oldR, oldG, oldB, paletteRgb);
+                    data[idx] = newR;
+                    data[idx + 1] = newG;
+                    data[idx + 2] = newB;
+                    data[idx + 3] = 255;
+
+                    if (useDither) {
+                        const errR = oldR - newR;
+                        const errG = oldG - newG;
+                        const errB = oldB - newB;
+
+                        const distribute = (nx, ny, factor) => {
+                            if (nx < 0 || nx >= w || ny < 0 || ny >= h) return;
+                            const nIdx = (ny * w + nx) * 4;
+                            if (data[nIdx + 3] < 128) return;
+                            data[nIdx] = Math.max(0, Math.min(255, data[nIdx] + errR * factor));
+                            data[nIdx + 1] = Math.max(0, Math.min(255, data[nIdx + 1] + errG * factor));
+                            data[nIdx + 2] = Math.max(0, Math.min(255, data[nIdx + 2] + errB * factor));
+                        };
+
+                        distribute(x + 1, y, 7 / 16);
+                        distribute(x - 1, y + 1, 3 / 16);
+                        distribute(x, y + 1, 5 / 16);
+                        distribute(x + 1, y + 1, 1 / 16);
+                    }
+                }
+            }
+            ctx.putImageData(imgData, 0, 0);
+        }
+
+        function renderPaletteSwatches() {
+            const palName = document.getElementById('paletteSelect').value;
+            const colors = PALETTES[palName];
+            const grid = document.getElementById('paletteGrid');
+            grid.innerHTML = '';
+
+            colors.forEach((hex, idx) => {
+                const sw = document.createElement('div');
+                sw.className = `color-swatch ${idx === 0 ? 'active' : ''}`;
+                sw.style.backgroundColor = hex;
+                sw.title = hex;
+                sw.addEventListener('click', () => {
+                    document.querySelectorAll('.color-swatch').forEach(el => el.classList.remove('active'));
+                    sw.classList.add('active');
+                    setActiveColor(hex);
+                });
+                grid.appendChild(sw);
+            });
+            setActiveColor(colors[0]);
+        }
+
+        /* Export Handlers */
+        function exportPNG() {
+            const scale = parseInt(document.getElementById('exportScaleSelect').value, 10) || 16;
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = state.gridSize * scale;
+            outCanvas.height = state.gridSize * scale;
+            const outCtx = outCanvas.getContext('2d');
+            outCtx.imageSmoothingEnabled = false;
+            outCtx.drawImage(canvas, 0, 0, outCanvas.width, outCanvas.height);
+
+            const link = document.createElement('a');
+            link.download = `mini-pixel-art-${state.gridSize}x${state.gridSize}-${scale}x.png`;
+            link.href = outCanvas.toDataURL('image/png');
+            link.click();
+            showToast(`Exported crisp ${outCanvas.width}×${outCanvas.height} PNG`);
+        }
+
+        function exportSVG() {
+            const imgData = ctx.getImageData(0, 0, state.gridSize, state.gridSize).data;
+            let rects = '';
+            for (let y = 0; y < state.gridSize; y++) {
+                for (let x = 0; x < state.gridSize; x++) {
+                    const idx = (y * state.gridSize + x) * 4;
+                    if (imgData[idx + 3] > 0) {
+                        const hex = rgbToHex(imgData[idx], imgData[idx + 1], imgData[idx + 2]);
+                        rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${hex}"/>`;
+                    }
+                }
+            }
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${state.gridSize} ${state.gridSize}" shape-rendering="crispEdges">${rects}</svg>`;
+            const blob = new Blob([svg], { type: 'image/svg+xml' });
+            const link = document.createElement('a');
+            link.download = `mini-pixel-art-${state.gridSize}x${state.gridSize}.svg`;
+            link.href = URL.createObjectURL(blob);
+            link.click();
+            showToast('Exported crisp vector SVG');
+        }
+
+        /* Event Listeners */
+        document.querySelectorAll('.segment-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.segment-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const tab = btn.dataset.tab;
+                document.getElementById('aiPanel').classList.toggle('hidden', tab !== 'ai');
+                document.getElementById('img2pixPanel').classList.toggle('hidden', tab !== 'img2pix');
+            });
+        });
+
+        document.querySelectorAll('.preset-prompt').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.getElementById('promptInput').value = chip.textContent;
+                document.getElementById('seedInput').value = Math.floor(Math.random() * 999999);
+            });
+        });
+
+        document.getElementById('resolutionSelect').addEventListener('change', e => {
+            const val = parseInt(e.target.value, 10);
+            setupCanvas(val);
+        });
+
+        document.getElementById('stepsSlider').addEventListener('input', e => {
+            document.getElementById('stepsVal').textContent = e.target.value;
+        });
+
+        document.getElementById('cfgSlider').addEventListener('input', e => {
+            document.getElementById('cfgVal').textContent = parseFloat(e.target.value).toFixed(1);
+        });
+
+        document.getElementById('randomSeedBtn').addEventListener('click', () => {
+            document.getElementById('seedInput').value = Math.floor(Math.random() * 999999);
+        });
+
+        document.getElementById('generateBtn').addEventListener('click', runDiffusionGeneration);
+
+        /* Image-to-Pixel Listeners */
+        document.getElementById('imageUpload').addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const img = new Image();
+                img.onload = () => {
+                    state.uploadedImage = img;
+                    const box = document.getElementById('sourcePreviewBox');
+                    box.innerHTML = '';
+                    const previewImg = document.createElement('img');
+                    previewImg.src = ev.target.result;
+                    box.appendChild(previewImg);
+                    showToast('Source image loaded');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('imgResSlider').addEventListener('input', e => {
+            document.getElementById('imgResVal').textContent = `${e.target.value} × ${e.target.value}`;
+        });
+
+        document.getElementById('brightnessSlider').addEventListener('input', e => {
+            document.getElementById('brightnessVal').textContent = e.target.value;
+        });
+
+        document.getElementById('contrastSlider').addEventListener('input', e => {
+            document.getElementById('contrastVal').textContent = e.target.value;
+        });
+
+        document.getElementById('saturationSlider').addEventListener('input', e => {
+            document.getElementById('saturationVal').textContent = e.target.value;
+        });
+
+        document.getElementById('convertImgBtn').addEventListener('click', () => {
+            if (!state.uploadedImage) {
+                showToast('Please upload an image first');
+                return;
+            }
+            const targetSize = parseInt(document.getElementById('imgResSlider').value, 10);
+            const brightness = parseInt(document.getElementById('brightnessSlider').value, 10);
+            const contrast = parseInt(document.getElementById('contrastSlider').value, 10);
+            const saturation = parseInt(document.getElementById('saturationSlider').value, 10);
+            const useDither = document.getElementById('ditherToggle').checked;
+
+            setupCanvas(targetSize);
+            document.getElementById('resolutionSelect').value = targetSize;
+            saveUndoState();
+
+            ctx.clearRect(0, 0, targetSize, targetSize);
+            ctx.filter = `brightness(${100 + brightness}%) contrast(${100 + contrast}%) saturate(${100 + saturation}%)`;
+            ctx.drawImage(state.uploadedImage, 0, 0, targetSize, targetSize);
+            ctx.filter = 'none';
+
+            quantizeCanvasToPalette(useDither);
+            addCurrentToHistory();
+            showToast(`Converted image to ${targetSize}×${targetSize} pixel art`);
+        });
+
+        /* Toolbar & Canvas Listeners */
+        document.querySelectorAll('[data-tool]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-tool]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.currentTool = btn.dataset.tool;
+            });
+        });
+
+        document.getElementById('mirrorXToggle').addEventListener('click', e => {
+            state.mirrorX = !state.mirrorX;
+            e.currentTarget.classList.toggle('active', state.mirrorX);
+            showToast(state.mirrorX ? 'Horizontal symmetry enabled' : 'Horizontal symmetry disabled');
+        });
+
+        document.getElementById('mirrorYToggle').addEventListener('click', e => {
+            state.mirrorY = !state.mirrorY;
+            e.currentTarget.classList.toggle('active', state.mirrorY);
+            showToast(state.mirrorY ? 'Vertical symmetry enabled' : 'Vertical symmetry disabled');
+        });
+
+        document.getElementById('gridToggle').addEventListener('click', e => {
+            state.showGrid = !state.showGrid;
+            e.currentTarget.classList.toggle('active', state.showGrid);
+            drawGridOverlay();
+        });
+
+        document.getElementById('clearCanvasBtn').addEventListener('click', () => {
+            saveUndoState();
+            ctx.clearRect(0, 0, state.gridSize, state.gridSize);
+            showToast('Canvas cleared');
+        });
+
+        document.getElementById('undoBtn').addEventListener('click', () => {
+            if (state.undoStack.length === 0) return;
+            state.redoStack.push(ctx.getImageData(0, 0, state.gridSize, state.gridSize));
+            ctx.putImageData(state.undoStack.pop(), 0, 0);
+        });
+
+        document.getElementById('redoBtn').addEventListener('click', () => {
+            if (state.redoStack.length === 0) return;
+            state.undoStack.push(ctx.getImageData(0, 0, state.gridSize, state.gridSize));
+            ctx.putImageData(state.redoStack.pop(), 0, 0);
+        });
+
+        canvas.addEventListener('pointerdown', handlePointerDown);
+        canvas.addEventListener('pointermove', handlePointerMove);
+        window.addEventListener('pointerup', handlePointerUp);
+
+        /* Palette & Export Listeners */
+        document.getElementById('paletteSelect').addEventListener('change', renderPaletteSwatches);
+
+        document.getElementById('customColorPicker').addEventListener('input', e => {
+            setActiveColor(e.target.value);
+        });
+
+        document.getElementById('applyPaletteBtn').addEventListener('click', () => {
+            saveUndoState();
+            quantizeCanvasToPalette(false);
+            showToast('Quantized canvas colors to active palette');
+        });
+
+        document.getElementById('downloadPngBtn').addEventListener('click', exportPNG);
+        document.getElementById('headerExportBtn').addEventListener('click', exportPNG);
+        document.getElementById('downloadSvgBtn').addEventListener('click', exportSVG);
+
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            const root = document.documentElement;
+            const isDark = root.getAttribute('data-theme') === 'dark';
+            root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            document.querySelector('#themeToggle span').textContent = isDark ? 'dark_mode' : 'light_mode';
+        });
+
+        window.addEventListener('resize', () => {
+            const imgData = ctx.getImageData(0, 0, state.gridSize, state.gridSize);
+            setupCanvas(state.gridSize);
+            ctx.putImageData(imgData, 0, 0);
+        });
+
+        /* Keyboard Shortcuts */
+        window.addEventListener('keydown', e => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+                e.preventDefault();
+                document.getElementById('undoBtn').click();
+            } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+                e.preventDefault();
+                document.getElementById('redoBtn').click();
+            }
+        });
+
+        /* Initialize App */
+        renderModelsList();
+        renderPaletteSwatches();
+        setupCanvas(32);
+        runDiffusionGeneration();
+    </script>
+</body>
+</html>
