@@ -1,1322 +1,840 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sixel — 16×16 Diffusion Sprite Studio</title>
+    <title>Sixel</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --md-sys-color-primary: #6750A4;
-            --md-sys-color-on-primary: #FFFFFF;
-            --md-sys-color-primary-container: #EADDFF;
-            --md-sys-color-on-primary-container: #21005D;
-            --md-sys-color-secondary: #625B71;
-            --md-sys-color-on-secondary: #FFFFFF;
-            --md-sys-color-secondary-container: #E8DEF8;
-            --md-sys-color-on-secondary-container: #1D192B;
-            --md-sys-color-tertiary: #7D5260;
-            --md-sys-color-tertiary-container: #FFD8E4;
-            --md-sys-color-on-tertiary-container: #31111D;
-            --md-sys-color-background: #FEF7FF;
-            --md-sys-color-on-background: #1D1B20;
-            --md-sys-color-surface: #FEF7FF;
-            --md-sys-color-on-surface: #1D1B20;
-            --md-sys-color-surface-variant: #E7E0EC;
-            --md-sys-color-on-surface-variant: #49454F;
-            --md-sys-color-surface-container-lowest: #FFFFFF;
-            --md-sys-color-surface-container-low: #F7F2FA;
-            --md-sys-color-surface-container: #F3EDF7;
-            --md-sys-color-surface-container-high: #ECE6F0;
-            --md-sys-color-surface-container-highest: #E6E0E9;
-            --md-sys-color-outline: #79747E;
-            --md-sys-color-outline-variant: #CAC4D0;
-            --md-sys-color-error: #B3261E;
-            --md-sys-color-error-container: #F9DEDC;
-            --md-sys-color-on-error-container: #410E0B;
-            --md-sys-color-warn-container: #FFEDD5;
-            --md-sys-color-on-warn-container: #7C2D12;
-            --check-a: #E7E0EC;
-            --check-b: #F7F2FA;
-            --md-sys-elevation-1: 0px 1px 3px 1px rgba(0, 0, 0, 0.10), 0px 1px 2px 0px rgba(0, 0, 0, 0.20);
-            --md-sys-elevation-2: 0px 4px 12px 2px rgba(0, 0, 0, 0.14), 0px 1px 3px 0px rgba(0, 0, 0, 0.20);
-            --md-sys-elevation-3: 0px 8px 24px 4px rgba(0, 0, 0, 0.18), 0px 2px 6px 0px rgba(0, 0, 0, 0.24);
-            --radius-xl: 24px;
-            --radius-lg: 16px;
-            --radius-md: 12px;
-            --radius-sm: 8px;
-            --radius-full: 9999px;
+        :where(:root, [data-theme="light"]) {
+            --bg-base: #f5f5f7;
+            --bg-surface: #ffffff;
+            --bg-surface-subtle: #f0f0f2;
+            --bg-surface-active: #e5e5ea;
+
+            --fg-primary: #1d1d1f;
+            --fg-muted: #86868b;
+            --border-subtle: #e5e5ea;
+            --border-strong: #d2d2d7;
+
+            --btn-primary-bg: #000000;
+            --btn-primary-fg: #ffffff;
+            --btn-primary-hover: #2d2d30;
+            --btn-secondary-bg: #ffffff;
+            --btn-secondary-fg: #1d1d1f;
+            --btn-secondary-hover: #f0f0f2;
+
+            --lg-track: #e5e5ea;
+            --lg-rail: #d2d2d7;
+            --lg-on: #34c759;
+            --lg-fill: #000000;
+
+            --status-success: #34c759;      --status-success-bg: #eaf8ee;
+            --status-warning: #ff9500;      --status-warning-bg: #fff5e6;
+            --status-danger:  #ff3b30;      --status-danger-bg:  #fdeeee;
+
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+            --lg-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
         }
 
-        [data-theme="dark"] {
-            --md-sys-color-primary: #D0BCFF;
-            --md-sys-color-on-primary: #381E72;
-            --md-sys-color-primary-container: #4F378B;
-            --md-sys-color-on-primary-container: #EADDFF;
-            --md-sys-color-secondary: #CCC2DC;
-            --md-sys-color-on-secondary: #332D41;
-            --md-sys-color-secondary-container: #4A4458;
-            --md-sys-color-on-secondary-container: #E8DEF8;
-            --md-sys-color-tertiary: #EFB8C8;
-            --md-sys-color-tertiary-container: #633B48;
-            --md-sys-color-on-tertiary-container: #FFD8E4;
-            --md-sys-color-background: #141218;
-            --md-sys-color-on-background: #E6E0E9;
-            --md-sys-color-surface: #141218;
-            --md-sys-color-on-surface: #E6E0E9;
-            --md-sys-color-surface-variant: #49454F;
-            --md-sys-color-on-surface-variant: #CAC4D0;
-            --md-sys-color-surface-container-lowest: #0F0D13;
-            --md-sys-color-surface-container-low: #1D1B20;
-            --md-sys-color-surface-container: #211F26;
-            --md-sys-color-surface-container-high: #2B2930;
-            --md-sys-color-surface-container-highest: #36343B;
-            --md-sys-color-outline: #938F99;
-            --md-sys-color-outline-variant: #49454F;
-            --md-sys-color-error: #F2B8B5;
-            --md-sys-color-error-container: #8C1D18;
-            --md-sys-color-on-error-container: #F9DEDC;
-            --md-sys-color-warn-container: #431407;
-            --md-sys-color-on-warn-container: #FED7AA;
-            --check-a: #2B2930;
-            --check-b: #36343B;
+        :where([data-theme="dark"]) {
+            --bg-base: #000000;
+            --bg-surface: #141416;
+            --bg-surface-subtle: #1c1c1f;
+            --bg-surface-active: #28282c;
+
+            --fg-primary: #ffffff;
+            --fg-muted: #8e8e93;
+            --border-subtle: #242428;
+            --border-strong: #38383e;
+
+            --btn-primary-bg: #ffffff;
+            --btn-primary-fg: #000000;
+            --btn-primary-hover: #e5e5ea;
+            --btn-secondary-bg: #1c1c1f;
+            --btn-secondary-fg: #ffffff;
+            --btn-secondary-hover: #26262b;
+
+            --lg-track: #2c2c30;
+            --lg-rail: #38383e;
+            --lg-on: #30d158;
+            --lg-fill: #ffffff;
+
+            --status-success: #30d158;      --status-success-bg: rgba(48,209,88,0.14);
+            --status-warning: #ffd60a;      --status-warning-bg: rgba(255,214,10,0.14);
+            --status-danger:  #ff453a;      --status-danger-bg:  rgba(255,69,58,0.14);
+
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.4);
+            --shadow-md: 0 8px 24px rgba(0,0,0,0.5);
+            --lg-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-        html, body {
-            max-width: 100%;
-            overflow-x: hidden;
-        }
+        html { font-size: 15px; scroll-behavior: smooth; }
 
         body {
-            background-color: var(--md-sys-color-background);
-            color: var(--md-sys-color-on-background);
-            min-height: 100dvh;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+            background-color: var(--bg-base);
+            color: var(--fg-primary);
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
-            transition: background-color 0.25s ease, color 0.25s ease;
-        }
-
-        .mono {
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        /* Top App Bar */
-        .top-app-bar {
-            height: 60px;
-            padding: 0 16px;
-            display: flex;
             align-items: center;
-            justify-content: space-between;
-            background-color: var(--md-sys-color-surface-container);
-            border-bottom: 1px solid var(--md-sys-color-outline-variant);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            gap: 10px;
-        }
-
-        @media (min-width: 768px) {
-            .top-app-bar {
-                height: 64px;
-                padding: 0 24px;
-            }
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 0;
-        }
-
-        .brand-logo {
-            width: 38px;
-            height: 38px;
-            border-radius: var(--radius-md);
-            background-color: var(--md-sys-color-primary);
-            color: var(--md-sys-color-on-primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            box-shadow: var(--md-sys-elevation-1);
-        }
-
-        .brand-title {
-            font-size: 1.25rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            color: var(--md-sys-color-on-surface);
-            line-height: 1.1;
-        }
-
-        .brand-subtitle {
-            font-size: 0.72rem;
-            font-weight: 500;
-            color: var(--md-sys-color-on-surface-variant);
-            display: block;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        @media (max-width: 440px) {
-            .brand-subtitle { display: none; }
-        }
-
-        .app-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-shrink: 0;
-        }
-
-        .runtime-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            border-radius: var(--radius-full);
-            background-color: var(--md-sys-color-surface-container-high);
-            border: 1px solid var(--md-sys-color-outline-variant);
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--md-sys-color-on-surface-variant);
-        }
-
-        .runtime-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background-color: #9ca3af;
-        }
-
-        .runtime-dot.webgpu {
-            background-color: #22c55e;
-            box-shadow: 0 0 6px #22c55e;
-        }
-
-        .runtime-dot.cpu {
-            background-color: #38bdf8;
-            box-shadow: 0 0 6px #38bdf8;
-        }
-
-        .runtime-dot.err {
-            background-color: #ef4444;
-            box-shadow: 0 0 6px #ef4444;
-        }
-
-        @media (max-width: 640px) {
-            .runtime-pill {
-                padding: 5px 10px;
-                font-size: 0.7rem;
-            }
-        }
-
-        .icon-btn {
-            min-width: 44px;
-            min-height: 44px;
-            width: 44px;
-            height: 44px;
-            border-radius: var(--radius-full);
-            border: none;
-            background: transparent;
-            color: var(--md-sys-color-on-surface-variant);
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: background-color 0.18s, color 0.18s, transform 0.1s;
-            flex-shrink: 0;
-        }
-
-        .icon-btn:hover {
-            background-color: var(--md-sys-color-surface-variant);
-            color: var(--md-sys-color-on-surface);
-        }
-
-        .icon-btn:active {
-            transform: scale(0.95);
-        }
-
-        .icon-btn.active {
-            background-color: var(--md-sys-color-secondary-container);
-            color: var(--md-sys-color-on-secondary-container);
-        }
-
-        /* Main Layout */
-        .main-container {
-            max-width: 1280px;
-            width: 100%;
-            margin: 0 auto;
-            padding: 14px 14px 40px 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            flex: 1;
-        }
-
-        @media (min-width: 960px) {
-            .main-container {
-                padding: 22px 24px 48px 24px;
-                gap: 20px;
-            }
-        }
-
-        /* Error Banner when ./models/ assets are missing */
-        .error-banner {
-            display: none;
-            background-color: var(--md-sys-color-error-container);
-            color: var(--md-sys-color-on-error-container);
-            border: 1px solid var(--md-sys-color-error);
-            border-radius: var(--radius-lg);
-            padding: 14px 16px;
-            gap: 12px;
-            align-items: flex-start;
-            font-size: 0.85rem;
             line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
-        .error-banner.visible {
-            display: flex;
-        }
+        ::selection { background: var(--fg-primary); color: var(--bg-base); }
 
-        .studio-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 16px;
-            align-items: start;
-        }
+        .mono { font-family: 'Fira Code', 'SF Mono', monospace; }
 
-        @media (min-width: 960px) {
-            .studio-grid {
-                grid-template-columns: 430px 1fr;
-                gap: 20px;
-            }
-        }
-
-        .right-column {
+        /* Page layout: single centered column */
+        .app-container {
+            width: 100%;
+            max-width: 660px;
+            padding: 24px 16px 80px;
+            margin: 0 auto;
             display: flex;
             flex-direction: column;
             gap: 16px;
-            min-width: 0;
         }
+        @media (max-width: 600px) { .app-container { padding: 16px 12px 60px; } }
 
-        .m3-card {
-            background-color: var(--md-sys-color-surface-container-low);
-            border-radius: var(--radius-xl);
-            padding: 18px;
-            border: 1px solid var(--md-sys-color-outline-variant);
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            min-width: 0;
+        /* Custom scrollbars */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-strong) transparent;
         }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-strong);
+            border-radius: 999px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+        ::-webkit-scrollbar-thumb:hover { background: var(--fg-muted); }
+        ::-webkit-scrollbar-corner { background: transparent; }
 
-        .card-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            flex-wrap: wrap;
+        /* Header Bar */
+        .header-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 18px; border-radius: 18px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-sm);
         }
-
-        .card-title {
-            font-size: 0.98rem;
-            font-weight: 700;
-            color: var(--md-sys-color-on-surface);
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        .brand-wrap { display: flex; align-items: center; gap: 10px; }
+        .brand-icon-box {
+            width: 36px; height: 36px; border-radius: 10px;
+            background: var(--bg-surface-subtle);
+            border: 1px solid var(--border-subtle);
+            display: grid; place-items: center;
         }
-
-        /* Form Fields */
-        .m3-field {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .m3-label {
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: var(--md-sys-color-on-surface-variant);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .m3-input {
-            width: 100%;
-            min-height: 46px;
-            padding: 11px 14px;
-            border-radius: var(--radius-md);
-            border: 1.5px solid var(--md-sys-color-outline);
-            background-color: var(--md-sys-color-surface-container-lowest);
-            color: var(--md-sys-color-on-surface);
-            font-size: 0.92rem;
-            outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
-
-        .m3-input:focus {
-            border-color: var(--md-sys-color-primary);
-            box-shadow: 0 0 0 2px var(--md-sys-color-primary-container);
-        }
-
-        .vocab-warn {
-            font-size: 0.78rem;
-            font-weight: 500;
-            color: var(--md-sys-color-on-warn-container);
-            background-color: var(--md-sys-color-warn-container);
-            padding: 7px 12px;
-            border-radius: var(--radius-md);
-            display: none;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .vocab-warn.visible {
-            display: flex;
-        }
-
-        /* Model Cards Grid */
-        .model-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-
-        @media (max-width: 390px) {
-            .model-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .model-card {
-            border: 1.5px solid var(--md-sys-color-outline-variant);
-            background-color: var(--md-sys-color-surface-container-lowest);
-            border-radius: var(--radius-lg);
-            padding: 11px 12px;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            transition: all 0.18s ease;
-            min-height: 74px;
-            justify-content: space-between;
-            user-select: none;
-        }
-
-        .model-card:hover {
-            border-color: var(--md-sys-color-primary);
-            background-color: var(--md-sys-color-surface-container);
-        }
-
-        .model-card.selected {
-            border-color: var(--md-sys-color-primary);
-            background-color: var(--md-sys-color-primary-container);
-            color: var(--md-sys-color-on-primary-container);
-        }
-
-        .model-card-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-        }
-
-        .model-title {
-            font-weight: 800;
-            font-size: 0.9rem;
-            letter-spacing: 0.01em;
-        }
-
-        .model-badge {
-            padding: 2px 8px;
-            border-radius: var(--radius-full);
-            font-size: 0.68rem;
-            font-weight: 700;
-            background-color: var(--md-sys-color-secondary-container);
-            color: var(--md-sys-color-on-secondary-container);
-            white-space: nowrap;
-        }
-
-        .model-card.selected .model-badge {
-            background-color: var(--md-sys-color-primary);
-            color: var(--md-sys-color-on-primary);
-        }
-
-        .model-card.ready .model-badge {
-            background-color: #16a34a;
-            color: #ffffff;
-        }
-
-        .model-sub {
-            font-size: 0.73rem;
-            opacity: 0.85;
-            line-height: 1.3;
-        }
-
-        /* Real Streaming Model Download Progress Box */
-        .download-box {
-            background-color: var(--md-sys-color-surface-container-high);
-            border-radius: var(--radius-lg);
-            padding: 12px 14px;
-            display: none;
-            flex-direction: column;
-            gap: 8px;
-            border: 1px solid var(--md-sys-color-outline-variant);
-        }
-
-        .download-box.visible {
-            display: flex;
-        }
-
-        .progress-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 0.8rem;
-            font-weight: 700;
-        }
-
-        .progress-track {
-            width: 100%;
-            height: 8px;
-            background-color: var(--md-sys-color-surface-variant);
-            border-radius: var(--radius-full);
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            width: 0%;
-            background-color: var(--md-sys-color-primary);
-            border-radius: var(--radius-full);
-            transition: width 0.1s linear;
-        }
-
-        .progress-meta {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.72rem;
-            color: var(--md-sys-color-on-surface-variant);
-        }
-
-        /* Custom Material 3 Sliders */
-        .m3-slider-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-height: 36px;
-        }
-
-        .m3-slider {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 100%;
-            height: 6px;
-            border-radius: var(--radius-full);
-            background: var(--md-sys-color-surface-variant);
-            outline: none;
-            cursor: pointer;
-        }
-
-        .m3-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background: var(--md-sys-color-primary);
-            cursor: pointer;
-            box-shadow: var(--md-sys-elevation-1);
-            border: 2px solid var(--md-sys-color-on-primary);
-            transition: transform 0.15s;
-        }
-
-        .m3-slider::-webkit-slider-thumb:hover {
-            transform: scale(1.12);
-        }
-
-        .m3-slider::-moz-range-thumb {
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background: var(--md-sys-color-primary);
-            cursor: pointer;
-            box-shadow: var(--md-sys-elevation-1);
-            border: 2px solid var(--md-sys-color-on-primary);
-        }
-
-        .value-pill {
-            min-width: 48px;
-            text-align: center;
-            padding: 3px 8px;
-            border-radius: var(--radius-sm);
-            background-color: var(--md-sys-color-surface-container-high);
-            color: var(--md-sys-color-on-surface);
-            font-size: 0.78rem;
-            font-weight: 700;
-        }
-
-        /* Custom Material 3 Switch */
-        .switch-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            min-height: 44px;
-            padding: 4px 0;
-        }
-
-        .m3-switch {
-            position: relative;
-            width: 52px;
-            height: 30px;
-            display: inline-block;
-            flex-shrink: 0;
-        }
-
-        .m3-switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-
-        .switch-slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background-color: var(--md-sys-color-surface-variant);
-            border: 2px solid var(--md-sys-color-outline);
-            transition: .2s;
-            border-radius: var(--radius-full);
-        }
-
-        .switch-slider:before {
-            position: absolute;
-            content: "";
-            height: 16px;
-            width: 16px;
-            left: 5px;
-            bottom: 5px;
-            background-color: var(--md-sys-color-outline);
-            transition: .2s;
-            border-radius: 50%;
-        }
-
-        .m3-switch input:checked + .switch-slider {
-            background-color: var(--md-sys-color-primary);
-            border-color: var(--md-sys-color-primary);
-        }
-
-        .m3-switch input:checked + .switch-slider:before {
-            transform: translateX(22px);
-            background-color: var(--md-sys-color-on-primary);
-        }
+        .brand-icon-box svg { width: 18px; height: 18px; color: var(--fg-primary); }
+        .brand-title { font-size: 1.12rem; font-weight: 700; letter-spacing: -0.01em; }
 
         /* Buttons */
-        .m3-btn {
-            min-height: 48px;
-            padding: 0 20px;
-            border-radius: var(--radius-full);
-            border: none;
-            font-size: 0.92rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: transform 0.1s, opacity 0.2s, background-color 0.2s;
+        .solid-button {
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            height: 36px; padding: 0 14px;
+            border: 1px solid var(--border-subtle); border-radius: 10px;
+            color: var(--fg-primary); background-color: var(--btn-secondary-bg);
+            font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+            touch-action: manipulation; user-select: none; -webkit-user-select: none;
+            transition: background-color 140ms ease, border-color 140ms ease, transform 100ms ease;
+        }
+        .solid-button svg { width: 15px; height: 15px; flex-shrink: 0; }
+        .solid-button:hover:not(:disabled) { background-color: var(--btn-secondary-hover); border-color: var(--border-strong); }
+        .solid-button:active:not(:disabled) { transform: scale(0.97); }
+        .solid-button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .solid-button-primary {
+            background-color: var(--btn-primary-bg) !important;
+            color: var(--btn-primary-fg) !important;
+            border-color: var(--btn-primary-bg) !important;
+        }
+        .solid-button-primary:hover:not(:disabled) { background-color: var(--btn-primary-hover) !important; }
+
+        .solid-button-ghost { background: transparent; border-color: transparent; }
+        .solid-button-ghost:hover:not(:disabled) { background: var(--bg-surface-subtle); border-color: var(--border-subtle); }
+
+        .solid-button-sm { height: 30px; padding: 0 11px; font-size: 12.5px; border-radius: 8px; }
+        .solid-button-sm svg { width: 13px; height: 13px; }
+
+        .solid-button-icon { width: 36px; padding: 0; border-radius: 50%; }
+        .solid-button-icon.active {
+            background-color: var(--btn-primary-bg);
+            color: var(--btn-primary-fg);
+            border-color: var(--btn-primary-bg);
         }
 
-        .m3-btn:active {
-            transform: scale(0.98);
+        .hero-btn {
+            width: 100%; height: 46px; border-radius: 14px; font-size: 0.98rem; font-weight: 700;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
         }
+        .hero-btn svg { width: 18px; height: 18px; }
 
-        .m3-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
+        /* Inline button spinner */
+        .btn-spinner {
+            display: inline-block; width: 16px; height: 16px;
+            border: 2px solid rgba(128,128,128,0.35); border-radius: 50%;
+            border-top-color: currentColor;
+            animation: btnSpin 0.6s linear infinite;
         }
+        @keyframes btnSpin { to { transform: rotate(360deg); } }
 
-        .m3-btn-filled {
-            background-color: var(--md-sys-color-primary);
-            color: var(--md-sys-color-on-primary);
-            box-shadow: var(--md-sys-elevation-1);
+        /* Cards */
+        .solid-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 18px 20px;
+            display: flex; flex-direction: column; gap: 14px;
+            box-shadow: var(--shadow-sm);
         }
+        .card-header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .field-label { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 700; color: var(--fg-primary); }
+        .field-label svg { width: 16px; height: 16px; color: var(--fg-muted); }
+        .badge-pill {
+            padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
+            background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle); color: var(--fg-primary);
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .badge-pill.status-ok { background: var(--status-success-bg); color: var(--status-success); border-color: transparent; }
+        .badge-pill.status-warn { background: var(--status-warning-bg); color: var(--status-warning); border-color: transparent; }
+        .badge-pill.status-err { background: var(--status-danger-bg); color: var(--status-danger); border-color: transparent; }
 
-        .m3-btn-tonal {
-            background-color: var(--md-sys-color-secondary-container);
-            color: var(--md-sys-color-on-secondary-container);
+        /* Inputs */
+        .field-stack { display: flex; flex-direction: column; gap: 6px; }
+        .sub-label {
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 0.78rem; font-weight: 600; color: var(--fg-muted);
         }
+        .solid-input {
+            width: 100%; height: 40px; padding: 0 12px;
+            border-radius: 10px; border: 1px solid var(--border-subtle);
+            background-color: var(--bg-surface-subtle); color: var(--fg-primary);
+            font-family: 'Fira Code', 'SF Mono', monospace; font-size: 0.88rem;
+            outline: none; transition: border-color 140ms ease;
+        }
+        .solid-input:focus { border-color: var(--fg-primary); }
+        .solid-input::placeholder { color: var(--fg-muted); }
 
-        .m3-btn-outlined {
-            background-color: transparent;
-            border: 1.5px solid var(--md-sys-color-outline);
-            color: var(--md-sys-color-primary);
+        /* Warning Bar */
+        .warning-bar {
+            display: none; align-items: center; gap: 10px;
+            padding: 10px 14px; border-radius: 10px;
+            background: var(--status-danger-bg); color: var(--status-danger);
+            font-size: 0.82rem; font-weight: 600;
         }
+        .warning-bar.show { display: flex; }
+        .warning-bar svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+        /* Custom Model Dropdown */
+        .dropdown-wrap { position: relative; width: 100%; }
+        .dropdown-trigger {
+            width: 100%; height: 44px; padding: 0 12px;
+            border-radius: 12px; border: 1px solid var(--border-subtle);
+            background-color: var(--bg-surface-subtle); color: var(--fg-primary);
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+            transition: border-color 140ms ease, background-color 140ms ease, transform 100ms ease;
+        }
+        .dropdown-trigger:hover { border-color: var(--border-strong); background-color: var(--bg-surface-active); }
+        .dropdown-trigger:focus { border-color: var(--fg-primary); outline: none; }
+        .dropdown-trigger-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .dropdown-trigger-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .dropdown-trigger-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .chevron-icon { width: 16px; height: 16px; color: var(--fg-muted); transition: transform 180ms var(--lg-ease); }
+        .dropdown-trigger[aria-expanded="true"] .chevron-icon { transform: rotate(180deg); }
+
+        .dropdown-menu {
+            display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+            background-color: var(--bg-surface); border: 1px solid var(--border-strong);
+            border-radius: 14px; padding: 6px; box-shadow: var(--shadow-md);
+            z-index: 120; flex-direction: column; gap: 4px;
+        }
+        .dropdown-menu.open { display: flex; }
+
+        .model-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 9px 10px; border-radius: 10px; cursor: pointer;
+            border: 1px solid transparent;
+            transition: background-color 130ms ease, border-color 130ms ease;
+        }
+        .model-row:hover { background-color: var(--bg-surface-subtle); }
+        .model-row.selected { background-color: var(--bg-surface-active); border-color: var(--border-strong); }
+        .model-row-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .model-row-title { font-size: 0.86rem; font-weight: 700; color: var(--fg-primary); }
+        .model-row-meta { font-size: 0.74rem; color: var(--fg-muted); font-family: 'Fira Code', monospace; }
+
+        .model-dl-btn {
+            width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+            border: 1px solid var(--border-subtle); background-color: var(--bg-surface);
+            color: var(--fg-primary); display: grid; place-items: center; cursor: pointer;
+            transition: background-color 130ms ease, border-color 130ms ease, transform 100ms ease;
+        }
+        .model-dl-btn:hover:not(.cached):not(.downloading) {
+            background-color: var(--bg-surface-active); border-color: var(--border-strong);
+        }
+        .model-dl-btn:active:not(.cached):not(.downloading) { transform: scale(0.95); }
+        .model-dl-btn svg { width: 16px; height: 16px; }
+        .model-dl-btn.cached {
+            background-color: var(--status-success-bg);
+            border-color: transparent;
+            color: var(--status-success);
+            cursor: default;
+        }
+        .model-dl-btn.downloading { cursor: wait; }
+
+        /* Streaming Meter */
+        .stego-meter {
+            display: none; flex-direction: column; gap: 8px;
+            padding: 12px 14px; border-radius: 12px;
+            background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle);
+        }
+        .stego-meter.show { display: flex; }
+        .meter-header { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600; color: var(--fg-muted); }
+        .progress-track { width: 100%; height: 6px; border-radius: 999px; background: var(--lg-track); overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 999px; background: var(--status-success); transition: width 120ms ease; }
+
+        /* Collapsible Settings Accordion */
+        .settings-toggle {
+            width: 100%; height: 40px; padding: 0 12px;
+            border-radius: 10px; border: 1px solid var(--border-subtle);
+            background-color: var(--bg-surface-subtle); color: var(--fg-primary);
+            display: flex; align-items: center; justify-content: space-between;
+            font: inherit; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+            transition: background-color 140ms ease, border-color 140ms ease;
+        }
+        .settings-toggle:hover { background-color: var(--bg-surface-active); border-color: var(--border-strong); }
+        .settings-toggle-left { display: flex; align-items: center; gap: 8px; }
+        .settings-toggle-left svg { width: 15px; height: 15px; color: var(--fg-muted); }
+        .settings-toggle[aria-expanded="true"] .chevron-icon { transform: rotate(180deg); }
+
+        .settings-panel {
+            display: none; flex-direction: column; gap: 14px;
+            padding: 14px; border-radius: 12px;
+            background-color: var(--bg-surface-subtle); border: 1px solid var(--border-subtle);
+        }
+        .settings-panel.open { display: flex; }
+
+        /* Glisse Slider (zero-latency) */
+        .lg-slider { position: relative; width: 100%; height: 38px; }
+        .lg-slider-track {
+            position: absolute; inset: 16px 0 auto; height: 6px;
+            border-radius: 3px; background: var(--lg-rail); pointer-events: none; overflow: hidden;
+        }
+        .lg-slider-fill {
+            display: block; height: 100%; background: var(--lg-fill);
+            transform: scaleX(var(--lg-progress, 0.3)); transform-origin: left;
+            transition: none !important;
+        }
+        .lg-slider-thumb {
+            position: absolute; top: 0;
+            left: calc((100% - 36px) * var(--lg-progress, 0.3) - 12px);
+            width: 60px; height: 38px; scale: 0.6; border-radius: 999px;
+            pointer-events: none; background: #ffffff;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+            transition: none !important;
+        }
+        .lg-thumb-face { position: absolute; inset: 0; border-radius: inherit; background: #ffffff; }
+        .lg-slider input {
+            position: relative; z-index: 1; display: block; width: 100%; height: 38px; margin: 0;
+            background: transparent; outline: none; cursor: pointer;
+            appearance: none; -webkit-appearance: none; touch-action: pan-y;
+        }
+        .lg-slider input::-webkit-slider-runnable-track { height: 6px; background: transparent; }
+        .lg-slider input::-webkit-slider-thumb {
+            width: 36px; height: 38px; margin-top: -16px; border: 0; background: transparent;
+            box-shadow: none; opacity: 0; touch-action: none; appearance: none; -webkit-appearance: none;
+        }
+        .lg-slider input::-moz-range-track { height: 6px; background: transparent; }
+        .lg-slider input::-moz-range-thumb { width: 36px; height: 38px; border: 0; background: transparent; opacity: 0; }
+
+        /* Glisse Switch (iOS switch) */
+        .switch-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding-top: 2px;
+        }
+        .lg-switch {
+            --lg-scale: 0.35;
+            position: relative; flex: none;
+            width: calc(160px * var(--lg-scale));
+            height: calc(67px * var(--lg-scale));
+            padding: 0; border: 0; border-radius: 999px;
+            background: var(--lg-track); cursor: pointer;
+            touch-action: pan-y; -webkit-tap-highlight-color: transparent;
+            transition: background-color 180ms ease;
+        }
+        .lg-switch-fill {
+            position: absolute; inset: 0; border-radius: inherit;
+            background: var(--lg-on); opacity: 0; transition: opacity 180ms ease;
+        }
+        .lg-switch-thumb {
+            position: absolute; top: 50%; left: calc(-21.95px * var(--lg-scale));
+            width: calc(146px * var(--lg-scale)); height: calc(92px * var(--lg-scale));
+            border-radius: 999px;
+            transform: translate(0, -50%) scale(0.65);
+            transition: transform 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
+            pointer-events: none; background: #ffffff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+        }
+        .lg-switch[aria-checked="true"] .lg-switch-fill { opacity: 1; }
+        .lg-switch[aria-checked="true"] .lg-switch-thumb { transform: translate(calc(57.9px * var(--lg-scale)), -50%) scale(0.65); }
 
         .status-line {
-            font-size: 0.78rem;
-            color: var(--md-sys-color-on-surface-variant);
-            line-height: 1.4;
-            min-height: 1.2em;
+            font-size: 0.76rem; color: var(--fg-muted); font-family: 'Fira Code', monospace;
+            line-height: 1.45; min-height: 1.2em; word-break: break-word;
         }
 
-        /* Generated Sprite Grid */
-        .sprites-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-            gap: 12px;
-        }
-
-        @media (max-width: 420px) {
-            .sprites-grid {
-                grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-                gap: 10px;
-            }
-        }
-
-        .sprite-tile {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-            padding: 8px;
-            border-radius: var(--radius-lg);
-            border: 1.5px solid var(--md-sys-color-outline-variant);
-            background-color: var(--md-sys-color-surface-container-lowest);
-            transition: border-color 0.15s, transform 0.15s;
-            cursor: pointer;
-        }
-
-        .sprite-tile:hover {
-            border-color: var(--md-sys-color-primary);
-            transform: translateY(-2px);
-        }
-
-        .sprite-tile.active {
-            border-color: var(--md-sys-color-primary);
-            background-color: var(--md-sys-color-primary-container);
-        }
-
-        .sprite-tile canvas {
-            width: 96px;
-            height: 96px;
-            image-rendering: pixelated;
-            image-rendering: crisp-edges;
-            border-radius: var(--radius-sm);
-            border: 1px solid var(--md-sys-color-outline-variant);
-            background-color: var(--check-b);
-            background-image:
-                linear-gradient(45deg, var(--check-a) 25%, transparent 25%, transparent 75%, var(--check-a) 75%),
-                linear-gradient(45deg, var(--check-a) 25%, transparent 25%, transparent 75%, var(--check-a) 75%);
-            background-size: 16px 16px;
-            background-position: 0 0, 8px 8px;
-        }
-
-        .tile-actions {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-            gap: 4px;
-        }
-
-        .tile-tag {
-            font-size: 0.7rem;
-            font-weight: 700;
-            color: var(--md-sys-color-on-surface-variant);
-        }
-
-        .tile-dl {
-            font-size: 0.72rem;
-            font-weight: 700;
-            color: var(--md-sys-color-primary);
-            text-decoration: none;
-            padding: 2px 6px;
-            border-radius: var(--radius-sm);
-        }
-
-        .tile-dl:hover {
-            background-color: var(--md-sys-color-secondary-container);
-        }
-
-        .empty-grid-msg {
-            grid-column: 1 / -1;
-            text-align: center;
-            padding: 28px 12px;
-            color: var(--md-sys-color-on-surface-variant);
-            font-size: 0.85rem;
-        }
-
-        /* Interactive 16x16 Editor & Custom M3 Hex Color Picker */
+        /* Pixel Editor Card */
         .editor-toolbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-            padding: 8px 12px;
-            background-color: var(--md-sys-color-surface-container);
-            border-radius: var(--radius-lg);
-            border: 1px solid var(--md-sys-color-outline-variant);
-            position: relative;
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 6px; padding: 8px 10px;
+            border-radius: 12px; background-color: var(--bg-surface-subtle);
+            border: 1px solid var(--border-subtle); position: relative;
         }
+        .tool-group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 
-        .tool-cluster {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            flex-wrap: wrap;
-        }
-
-        /* Interactive Pencil Color Pill Button */
         .color-pill-btn {
-            min-height: 44px;
-            padding: 6px 12px;
-            border-radius: var(--radius-full);
-            border: 1.5px solid var(--md-sys-color-outline);
-            background-color: var(--md-sys-color-surface-container-lowest);
-            color: var(--md-sys-color-on-surface);
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            transition: border-color 0.15s, box-shadow 0.15s;
+            height: 36px; padding: 0 11px; border-radius: 999px;
+            border: 1px solid var(--border-subtle); background-color: var(--bg-surface);
+            color: var(--fg-primary); display: inline-flex; align-items: center; gap: 7px;
+            font-family: 'Fira Code', monospace; font-size: 0.78rem; font-weight: 600;
+            cursor: pointer; transition: border-color 140ms ease, background-color 140ms ease, transform 100ms ease;
+        }
+        .color-pill-btn:hover, .color-pill-btn.open { border-color: var(--fg-primary); background-color: var(--bg-surface-active); }
+        .color-pill-btn:active { transform: scale(0.97); }
+        .swatch-dot {
+            width: 16px; height: 16px; border-radius: 50%;
+            border: 1px solid var(--border-strong); flex-shrink: 0;
         }
 
-        .color-pill-btn:hover, .color-pill-btn.open {
-            border-color: var(--md-sys-color-primary);
-            box-shadow: 0 0 0 2px var(--md-sys-color-primary-container);
-        }
-
-        .color-swatch-circle {
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            border: 1.5px solid rgba(128, 128, 128, 0.5);
-            flex-shrink: 0;
-        }
-
-        /* Custom Material 3 Color Picker Popover */
+        /* Custom HSV / Hex / RGB Popover */
         .color-popover {
-            position: absolute;
-            top: calc(100% + 8px);
-            left: 8px;
-            width: min(312px, calc(100vw - 44px));
-            background-color: var(--md-sys-color-surface-container-high);
-            border: 1px solid var(--md-sys-color-outline-variant);
-            border-radius: var(--radius-xl);
-            padding: 16px;
-            box-shadow: var(--md-sys-elevation-3);
-            z-index: 250;
-            display: none;
-            flex-direction: column;
-            gap: 12px;
+            display: none; position: absolute; top: calc(100% + 8px); left: 0;
+            width: min(296px, calc(100vw - 56px));
+            background-color: var(--bg-surface); border: 1px solid var(--border-strong);
+            border-radius: 16px; padding: 14px; box-shadow: var(--shadow-md);
+            z-index: 150; flex-direction: column; gap: 10px;
         }
-
-        .color-popover.visible {
-            display: flex;
-        }
+        .color-popover.open { display: flex; }
 
         .sv-box {
-            position: relative;
-            width: 100%;
-            height: 150px;
-            border-radius: var(--radius-md);
-            overflow: hidden;
-            cursor: crosshair;
-            touch-action: none;
-            border: 1px solid var(--md-sys-color-outline-variant);
+            position: relative; width: 100%; height: 140px;
+            border-radius: 10px; overflow: hidden; cursor: crosshair;
+            touch-action: none; border: 1px solid var(--border-subtle);
         }
-
-        #svCanvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
-
+        #svCanvas { width: 100%; height: 100%; display: block; }
         .sv-cursor {
-            position: absolute;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            border: 2.5px solid #ffffff;
-            box-shadow: 0 0 0 1.5px #000000, var(--md-sys-elevation-1);
-            transform: translate(-50%, -50%);
-            pointer-events: none;
-            top: 0%;
-            left: 100%;
+            position: absolute; width: 14px; height: 14px; border-radius: 50%;
+            border: 2px solid #ffffff; box-shadow: 0 0 0 1px #000000;
+            transform: translate(-50%, -50%); pointer-events: none;
         }
 
         .hue-slider {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 100%;
-            height: 14px;
-            border-radius: var(--radius-full);
+            -webkit-appearance: none; appearance: none;
+            width: 100%; height: 12px; border-radius: 999px;
             background: linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
-            outline: none;
-            cursor: pointer;
+            outline: none; cursor: pointer; border: 1px solid var(--border-subtle);
         }
-
         .hue-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background: #ffffff;
-            border: 3px solid var(--md-sys-color-primary);
-            box-shadow: var(--md-sys-elevation-1);
-            cursor: pointer;
+            -webkit-appearance: none; appearance: none;
+            width: 18px; height: 18px; border-radius: 50%;
+            background: #ffffff; border: 2px solid #000000;
+            box-shadow: var(--shadow-sm); cursor: pointer;
         }
-
         .hue-slider::-moz-range-thumb {
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background: #ffffff;
-            border: 3px solid var(--md-sys-color-primary);
-            box-shadow: var(--md-sys-elevation-1);
-            cursor: pointer;
+            width: 18px; height: 18px; border-radius: 50%;
+            background: #ffffff; border: 2px solid #000000;
+            box-shadow: var(--shadow-sm); cursor: pointer;
         }
 
-        .hex-input-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        .hex-row { display: flex; align-items: center; gap: 8px; }
+        .rgb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .rgb-col { display: flex; flex-direction: column; gap: 3px; font-size: 0.72rem; font-weight: 700; color: var(--fg-muted); }
+        .rgb-col input {
+            width: 100%; height: 34px; padding: 0 6px; border-radius: 8px;
+            border: 1px solid var(--border-subtle); background-color: var(--bg-surface-subtle);
+            color: var(--fg-primary); font-family: 'Fira Code', monospace; font-size: 0.8rem; text-align: center;
+            outline: none;
         }
+        .rgb-col input:focus { border-color: var(--fg-primary); }
 
-        .rgb-mini-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-        }
-
-        .rgb-field {
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-            font-size: 0.72rem;
-            font-weight: 700;
-            color: var(--md-sys-color-on-surface-variant);
-        }
-
-        .rgb-field input {
-            width: 100%;
-            min-height: 36px;
-            padding: 4px 8px;
-            border-radius: var(--radius-sm);
-            border: 1px solid var(--md-sys-color-outline);
-            background-color: var(--md-sys-color-surface-container-lowest);
-            color: var(--md-sys-color-on-surface);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
-            text-align: center;
-        }
-
-        /* Editor Canvas Stage */
+        /* Checkerboard Canvas Stage */
         .editor-stage {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            border-radius: var(--radius-lg);
-            border: 1px solid var(--md-sys-color-outline-variant);
-            background-color: var(--check-b);
+            display: flex; align-items: center; justify-content: center;
+            padding: 18px; border-radius: 14px;
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-surface-subtle);
             background-image:
-                linear-gradient(45deg, var(--check-a) 25%, transparent 25%, transparent 75%, var(--check-a) 75%),
-                linear-gradient(45deg, var(--check-a) 25%, transparent 25%, transparent 75%, var(--check-a) 75%);
+                linear-gradient(45deg, var(--border-subtle) 25%, transparent 25%, transparent 75%, var(--border-subtle) 75%),
+                linear-gradient(45deg, var(--border-subtle) 25%, transparent 25%, transparent 75%, var(--border-subtle) 75%);
             background-size: 24px 24px;
             background-position: 0 0, 12px 12px;
-            position: relative;
         }
-
         .canvas-frame {
-            position: relative;
-            box-shadow: var(--md-sys-elevation-2);
-            border-radius: 4px;
-            overflow: hidden;
-            touch-action: none;
-            user-select: none;
+            position: relative; border-radius: 6px; overflow: hidden;
+            border: 1px solid var(--border-strong); box-shadow: var(--shadow-sm);
+            touch-action: none; user-select: none;
         }
-
         #editorCanvas {
-            display: block;
-            image-rendering: pixelated;
-            image-rendering: crisp-edges;
-            cursor: crosshair;
-            touch-action: none;
+            display: block; image-rendering: pixelated; image-rendering: crisp-edges;
+            cursor: crosshair; touch-action: none;
         }
-
         #gridOverlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
+            position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
         }
 
-        /* Segmented Control for Export Scale */
-        .segmented-group {
-            display: flex;
-            background-color: var(--md-sys-color-surface-container-high);
-            border-radius: var(--radius-full);
-            padding: 4px;
-            border: 1px solid var(--md-sys-color-outline-variant);
-            gap: 4px;
-        }
+        .editor-footer-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-        .segment-btn {
-            flex: 1;
-            min-height: 40px;
-            border: none;
-            background: transparent;
-            padding: 6px 12px;
-            border-radius: var(--radius-full);
-            font-size: 0.82rem;
-            font-weight: 700;
-            color: var(--md-sys-color-on-surface-variant);
-            cursor: pointer;
-            transition: all 0.18s ease;
-        }
-
-        .segment-btn.active {
-            background-color: var(--md-sys-color-secondary-container);
-            color: var(--md-sys-color-on-secondary-container);
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-        }
-
-        .export-row {
-            display: flex;
-            flex-wrap: wrap;
+        /* Generated Sprites Grid */
+        .sprites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
             gap: 10px;
-            align-items: center;
+        }
+        @media (max-width: 420px) {
+            .sprites-grid { grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); gap: 8px; }
+        }
+        .sprite-tile {
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            padding: 8px; border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-surface-subtle);
+            cursor: pointer; transition: border-color 140ms ease, background-color 140ms ease, transform 100ms ease;
+        }
+        .sprite-tile:hover { border-color: var(--border-strong); background-color: var(--bg-surface-active); }
+        .sprite-tile:active { transform: scale(0.97); }
+        .sprite-tile.active { border-color: var(--fg-primary); background-color: var(--bg-surface-active); }
+        .sprite-tile canvas {
+            width: 88px; height: 88px;
+            image-rendering: pixelated; image-rendering: crisp-edges;
+            border-radius: 6px; border: 1px solid var(--border-subtle);
+            background-color: var(--bg-surface);
+            background-image:
+                linear-gradient(45deg, var(--border-subtle) 25%, transparent 25%, transparent 75%, var(--border-subtle) 75%),
+                linear-gradient(45deg, var(--border-subtle) 25%, transparent 25%, transparent 75%, var(--border-subtle) 75%);
+            background-size: 16px 16px;
+            background-position: 0 0, 8px 8px;
+        }
+        .tile-bar {
+            display: flex; align-items: center; justify-content: space-between; width: 100%;
+            font-size: 0.72rem; font-weight: 600;
+        }
+        .tile-idx { color: var(--fg-muted); font-family: 'Fira Code', monospace; }
+        .tile-dl {
+            color: var(--fg-primary); text-decoration: none; padding: 2px 6px;
+            border-radius: 6px; border: 1px solid var(--border-subtle); background: var(--bg-surface);
+            font-family: 'Fira Code', monospace; font-size: 0.7rem;
+        }
+        .tile-dl:hover { background: var(--bg-surface-active); border-color: var(--border-strong); }
+
+        .empty-state {
+            grid-column: 1 / -1; text-align: center; padding: 24px 12px;
+            font-size: 0.84rem; color: var(--fg-muted);
         }
 
-        /* Snackbar */
-        .snackbar {
-            position: fixed;
-            bottom: 22px;
-            left: 50%;
-            transform: translateX(-50%) translateY(100px);
-            background-color: var(--md-sys-color-on-surface);
-            color: var(--md-sys-color-surface);
-            padding: 12px 22px;
-            border-radius: var(--radius-full);
-            font-size: 0.84rem;
-            font-weight: 600;
-            box-shadow: var(--md-sys-elevation-2);
-            transition: transform 0.26s cubic-bezier(0.2, 0, 0, 1);
-            z-index: 1000;
-            pointer-events: none;
-            white-space: nowrap;
-            max-width: 92vw;
-            overflow: hidden;
-            text-overflow: ellipsis;
+        /* Toasts (floating pill, top center) */
+        .toast-container {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            z-index: 10000; display: flex; flex-direction: column; align-items: center;
+            gap: 8px; pointer-events: none; width: 90%; max-width: 400px;
         }
-
-        .snackbar.show {
-            transform: translateX(-50%) translateY(0);
+        .toast {
+            display: flex; align-items: center; gap: 9px;
+            padding: 8px 16px; border-radius: 999px;
+            background: var(--bg-surface); color: var(--fg-primary);
+            border: 1px solid var(--border-strong);
+            font-size: 0.85rem; font-weight: 600;
+            box-shadow: var(--shadow-md); pointer-events: auto;
+            transition: transform 140ms ease, opacity 140ms ease;
         }
+        .toast svg { width: 15px; height: 15px; flex-shrink: 0; }
+        .toast-success svg { color: var(--status-success); }
+        .toast-error svg { color: var(--status-danger); }
+        .toast-info svg { color: var(--fg-primary); }
+        .toast.removing { opacity: 0; transform: translateY(-8px) scale(0.96); }
     </style>
 </head>
 <body>
+    <div class="toast-container" id="toastContainer"></div>
 
-    <!-- Top App Bar -->
-    <header class="top-app-bar">
-        <div class="brand">
-            <div class="brand-logo">
-                <span class="material-symbols-rounded">grid_on</span>
+    <main class="app-container">
+        <!-- 1. Header Bar -->
+        <header class="header-bar">
+            <div class="brand-wrap">
+                <div class="brand-icon-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+                </div>
+                <span class="brand-title">Sixel</span>
             </div>
-            <div>
-                <div class="brand-title">Sixel</div>
-                <span class="brand-subtitle">16×16 Diffusion Pixel-Art Studio</span>
-            </div>
-        </div>
-        <div class="app-actions">
-            <div class="runtime-pill" id="runtimePill">
-                <span class="runtime-dot" id="runtimeDot"></span>
-                <span id="runtimeText">Loading assets…</span>
-            </div>
-            <button type="button" class="icon-btn" id="themeToggle" title="Toggle Dark / Light Theme" aria-label="Toggle Theme">
-                <span class="material-symbols-rounded">dark_mode</span>
+            <button type="button" class="solid-button solid-button-icon" id="themeToggle" aria-label="Toggle Theme">
+                <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
             </button>
-        </div>
-    </header>
+        </header>
 
-    <main class="main-container">
-        <!-- Missing Model Assets Banner -->
-        <div class="error-banner" id="assetErrorBanner" role="alert">
-            <span class="material-symbols-rounded">error</span>
-            <div>
-                <strong>Model assets not found in <code class="mono">./models/</code></strong>
-                <div id="assetErrorDetail" style="margin-top: 2px;">Please serve <code class="mono">models/vocab.json</code>, <code class="mono">models/palette.bin</code>, and model weight files (<code class="mono">m-p1.bin/.json</code>, <code class="mono">l-p1.bin/.json</code>, <code class="mono">s-p1.bin/.json</code>, <code class="mono">m-p2.bin/.json</code>) alongside this page.</div>
+        <!-- Missing Assets Warning Banner -->
+        <div class="warning-bar" id="assetWarningBar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span id="assetWarningText">Failed to load models/ assets.</span>
+        </div>
+
+        <!-- 2. Generator Card -->
+        <section class="solid-card">
+            <div class="card-header-row">
+                <span class="field-label">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                    <span>Generate Sprites</span>
+                </span>
+                <span class="badge-pill mono" id="runtimeBadge">Loading…</span>
             </div>
-        </div>
 
-        <div class="studio-grid">
-            <!-- Left Panel: Diffusion Model & Sampling Controls -->
-            <section class="m3-card">
-                <div class="card-header">
-                    <div class="card-title">
-                        <span class="material-symbols-rounded">auto_awesome</span>
-                        Text-to-Sprite Diffusion
-                    </div>
-                    <span class="mono" style="font-size: 0.72rem; color: var(--md-sys-color-on-surface-variant);">16×16 RGBA</span>
+            <!-- Caption Input -->
+            <div class="field-stack">
+                <div class="sub-label">
+                    <span>Caption</span>
+                    <span class="mono" id="tokenCount">3 / 12</span>
                 </div>
-
-                <!-- Caption Input (No preset prompt chips) -->
-                <div class="m3-field">
-                    <label class="m3-label" for="caption">
-                        <span>Caption (English training vocabulary)</span>
-                        <span class="mono" style="font-size: 0.7rem;" id="tokenCountLabel">0 / 12 tokens</span>
-                    </label>
-                    <input id="caption" class="m3-input" type="text" placeholder="e.g. red potion bottle" autocomplete="off" spellcheck="false">
-                    <div class="vocab-warn" id="warn">
-                        <span class="material-symbols-rounded" style="font-size: 16px;">warning</span>
-                        <span id="warnText"></span>
-                    </div>
+                <input type="text" id="caption" class="solid-input" value="red potion bottle" autocomplete="off" spellcheck="false" placeholder="Enter English caption...">
+                <div class="warning-bar" id="vocabWarn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <span id="vocabWarnText"></span>
                 </div>
+            </div>
 
-                <!-- Model Cards: Clicking any card immediately selects AND downloads it -->
-                <div class="m3-field">
-                    <span class="m3-label">
-                        <span>Model Checkpoint (Tap to download &amp; select)</span>
-                    </span>
-                    <div class="model-grid" id="modelGrid"></div>
+            <!-- Custom Model Dropdown -->
+            <div class="field-stack">
+                <div class="sub-label">
+                    <span>Model</span>
                 </div>
-
-                <!-- Real Streaming Download Progress Bar -->
-                <div class="download-box" id="downloadBox">
-                    <div class="progress-header">
-                        <span id="downloadTitle">Downloading model…</span>
-                        <span id="downloadPercent" class="mono">0%</span>
-                    </div>
-                    <div class="progress-track">
-                        <div class="progress-fill" id="downloadBar"></div>
-                    </div>
-                    <div class="progress-meta">
-                        <span id="downloadBytes" class="mono">0.0 MB / 0.0 MB</span>
-                        <span id="downloadStatus">Fetching metadata…</span>
-                    </div>
-                </div>
-
-                <!-- Custom M3 Sliders: Images (Count) & Steps -->
-                <div class="m3-field">
-                    <div class="m3-label">
-                        <span>Images</span>
-                        <span class="value-pill mono" id="countVal">8</span>
-                    </div>
-                    <div class="m3-slider-row">
-                        <input type="range" id="count" class="m3-slider" min="1" max="32" step="1" value="8">
-                    </div>
-                </div>
-
-                <div class="m3-field">
-                    <div class="m3-label">
-                        <span>Steps</span>
-                        <span class="value-pill mono" id="stepsVal">16</span>
-                    </div>
-                    <div class="m3-slider-row">
-                        <input type="range" id="steps" class="m3-slider" min="1" max="100" step="1" value="16">
-                    </div>
-                </div>
-
-                <!-- Custom M3 Slider: Guidance (CFG) -->
-                <div class="m3-field">
-                    <div class="m3-label">
-                        <span>Guidance (CFG)</span>
-                        <span class="value-pill mono" id="cfgVal">1.5</span>
-                    </div>
-                    <div class="m3-slider-row">
-                        <input type="range" id="cfg" class="m3-slider" min="1" max="6" step="0.5" value="1.5">
-                    </div>
-                </div>
-
-                <!-- Seed Input & Randomize Button -->
-                <div class="m3-field">
-                    <label class="m3-label" for="seed">
-                        <span>Seed (0 = random each run)</span>
-                    </label>
-                    <div style="display: flex; gap: 8px;">
-                        <input id="seed" class="m3-input mono" type="number" min="0" value="0">
-                        <button type="button" class="m3-btn m3-btn-tonal" id="randomSeedBtn" style="padding: 0 14px;" title="Randomize Seed">
-                            <span class="material-symbols-rounded">casino</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Custom M3 Switch: CPU Only -->
-                <div class="switch-row">
-                    <span style="font-size: 0.86rem; font-weight: 600;">CPU only</span>
-                    <label class="m3-switch">
-                        <input id="forcecpu" type="checkbox">
-                        <span class="switch-slider"></span>
-                    </label>
-                </div>
-
-                <!-- Generate Button & Live Status -->
-                <button type="button" class="m3-btn m3-btn-filled" id="go" disabled>
-                    <span class="material-symbols-rounded">bolt</span>
-                    <span>Generate</span>
-                </button>
-                <div class="status-line mono" id="status">Initializing…</div>
-            </section>
-
-            <!-- Right Column: Generated Batch Grid & 16x16 Pixel Editor -->
-            <div class="right-column">
-                <!-- Generated Sprites Grid -->
-                <section class="m3-card">
-                    <div class="card-header">
-                        <div class="card-title">
-                            <span class="material-symbols-rounded">grid_view</span>
-                            Generated Sprites
-                        </div>
-                        <span class="mono" style="font-size: 0.74rem; color: var(--md-sys-color-on-surface-variant);" id="batchHint">Tap any sprite to edit</span>
-                    </div>
-                    <div class="sprites-grid" id="grid">
-                        <div class="empty-grid-msg">Enter a caption and tap <strong>Generate</strong> to synthesize 16×16 sprites.</div>
-                    </div>
-                </section>
-
-                <!-- Interactive 16x16 Pixel Editor -->
-                <section class="m3-card">
-                    <div class="card-header">
-                        <div class="card-title">
-                            <span class="material-symbols-rounded">brush</span>
-                            16×16 Pixel Editor
-                        </div>
-                        <span class="mono" style="font-size: 0.76rem; color: var(--md-sys-color-on-surface-variant);" id="coordsDisplay">X: 0, Y: 0</span>
-                    </div>
-
-                    <!-- Editor Toolbar with Interactive Pencil Color Picker -->
-                    <div class="editor-toolbar">
-                        <div class="tool-cluster">
-                            <button type="button" class="icon-btn active" data-tool="pencil" title="Pencil">
-                                <span class="material-symbols-rounded">edit</span>
-                            </button>
-
-                            <!-- Active Color Swatch + Hex Code Button -->
-                            <button type="button" class="color-pill-btn" id="colorPickerToggle" title="Open Color Picker">
-                                <span class="color-swatch-circle" id="activeSwatchCircle" style="background-color: #FF004D;"></span>
-                                <span class="mono" id="activeHexDisplay">#FF004D</span>
-                            </button>
-
-                            <button type="button" class="icon-btn" data-tool="eraser" title="Eraser (Transparent Alpha)">
-                                <span class="material-symbols-rounded">ink_eraser</span>
-                            </button>
-                            <button type="button" class="icon-btn" data-tool="bucket" title="Flood Fill Bucket">
-                                <span class="material-symbols-rounded">format_color_fill</span>
-                            </button>
-                            <button type="button" class="icon-btn" data-tool="picker" title="Eyedropper">
-                                <span class="material-symbols-rounded">colorize</span>
-                            </button>
-                        </div>
-
-                        <div class="tool-cluster">
-                            <button type="button" class="icon-btn" id="mirrorToggle" title="Horizontal Mirror">
-                                <span class="material-symbols-rounded">flip</span>
-                            </button>
-                            <button type="button" class="icon-btn" id="undoBtn" title="Undo">
-                                <span class="material-symbols-rounded">undo</span>
-                            </button>
-                            <button type="button" class="icon-btn" id="redoBtn" title="Redo">
-                                <span class="material-symbols-rounded">redo</span>
-                            </button>
-                            <button type="button" class="icon-btn active" id="gridToggle" title="Toggle Pixel Grid">
-                                <span class="material-symbols-rounded">grid_4x4</span>
-                            </button>
-                            <button type="button" class="icon-btn" id="clearCanvasBtn" title="Clear Canvas">
-                                <span class="material-symbols-rounded">delete</span>
-                            </button>
-                        </div>
-
-                        <!-- Custom Material 3 HSV / Hex / RGB Color Picker Popover -->
-                        <div class="color-popover" id="colorPopover" role="dialog" aria-label="Color Picker">
-                            <div class="sv-box" id="svBox">
-                                <canvas id="svCanvas" width="280" height="150"></canvas>
-                                <div class="sv-cursor" id="svCursor"></div>
-                            </div>
-                            <input type="range" id="hueSlider" class="hue-slider" min="0" max="360" value="342" aria-label="Hue">
-                            <div class="hex-input-row">
-                                <span class="color-swatch-circle" id="popoverPreviewCircle" style="background-color: #FF004D; width: 32px; height: 32px;"></span>
-                                <input type="text" id="hexTextInput" class="m3-input mono" value="#FF004D" maxlength="7" style="min-height: 38px; padding: 6px 10px; font-size: 0.84rem;" aria-label="Hex Color">
-                            </div>
-                            <div class="rgb-mini-grid">
-                                <label class="rgb-field">R<input type="number" id="rgbR" min="0" max="255" value="255"></label>
-                                <label class="rgb-field">G<input type="number" id="rgbG" min="0" max="255" value="0"></label>
-                                <label class="rgb-field">B<input type="number" id="rgbB" min="0" max="255" value="77"></label>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 16x16 Editor Canvas Stage -->
-                    <div class="editor-stage" id="editorStage">
-                        <div class="canvas-frame">
-                            <canvas id="editorCanvas" width="16" height="16"></canvas>
-                            <canvas id="gridOverlay"></canvas>
-                        </div>
-                    </div>
-
-                    <!-- Nearest-Neighbor Export Controls -->
-                    <div class="m3-field">
-                        <span class="m3-label">
-                            <span>Export Scale</span>
-                            <span class="mono" style="font-size: 0.74rem;" id="exportResLabel">256 × 256 px</span>
+                <div class="dropdown-wrap" id="modelDropdownWrap">
+                    <button type="button" class="dropdown-trigger" id="modelDropdownTrigger" aria-expanded="false" aria-haspopup="listbox">
+                        <span class="dropdown-trigger-left">
+                            <span class="dropdown-trigger-name" id="selectedModelLabel">Balanced · Recommended (M-P1)</span>
                         </span>
-                        <div class="segmented-group" id="exportScaleGroup">
-                            <button type="button" class="segment-btn" data-scale="1">1×</button>
-                            <button type="button" class="segment-btn active" data-scale="16">16×</button>
-                            <button type="button" class="segment-btn" data-scale="32">32×</button>
+                        <span class="dropdown-trigger-right">
+                            <span class="badge-pill" id="selectedModelStatus">Not Cached</span>
+                            <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </span>
+                    </button>
+                    <div class="dropdown-menu" id="modelDropdownMenu" role="listbox"></div>
+                </div>
+            </div>
+
+            <!-- Streaming Download Progress Meter -->
+            <div class="stego-meter" id="downloadMeter">
+                <div class="meter-header">
+                    <span id="downloadLabel">Downloading model…</span>
+                    <span class="mono" id="downloadStat">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="downloadFill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Collapsible Settings Accordion -->
+            <div class="field-stack">
+                <button type="button" class="settings-toggle" id="settingsToggle" aria-expanded="false">
+                    <span class="settings-toggle-left">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                        <span>Settings</span>
+                    </span>
+                    <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+
+                <div class="settings-panel" id="settingsPanel">
+                    <div class="field-stack">
+                        <div class="sub-label">
+                            <span>Images</span>
+                            <span class="mono" id="countVal">8</span>
+                        </div>
+                        <div class="lg-slider" style="--lg-progress: 0.2258;">
+                            <span class="lg-slider-track" aria-hidden="true"><span class="lg-slider-fill"></span></span>
+                            <span class="lg-slider-thumb" aria-hidden="true"><span class="lg-thumb-face"></span></span>
+                            <input type="range" id="count" min="1" max="32" step="1" value="8" aria-label="Images">
                         </div>
                     </div>
 
-                    <div class="export-row">
-                        <button type="button" class="m3-btn m3-btn-filled" id="exportPngBtn" style="flex: 1;">
-                            <span class="material-symbols-rounded">download</span>
-                            <span>Export PNG</span>
-                        </button>
-                        <button type="button" class="m3-btn m3-btn-outlined" id="exportSvgBtn" style="flex: 1;">
-                            <span class="material-symbols-rounded">code</span>
-                            <span>Export SVG</span>
+                    <div class="field-stack">
+                        <div class="sub-label">
+                            <span>Steps</span>
+                            <span class="mono" id="stepsVal">16</span>
+                        </div>
+                        <div class="lg-slider" style="--lg-progress: 0.1515;">
+                            <span class="lg-slider-track" aria-hidden="true"><span class="lg-slider-fill"></span></span>
+                            <span class="lg-slider-thumb" aria-hidden="true"><span class="lg-thumb-face"></span></span>
+                            <input type="range" id="steps" min="1" max="100" step="1" value="16" aria-label="Steps">
+                        </div>
+                    </div>
+
+                    <div class="field-stack">
+                        <div class="sub-label">
+                            <span>Guidance (CFG)</span>
+                            <span class="mono" id="cfgVal">1.5</span>
+                        </div>
+                        <div class="lg-slider" style="--lg-progress: 0.1;">
+                            <span class="lg-slider-track" aria-hidden="true"><span class="lg-slider-fill"></span></span>
+                            <span class="lg-slider-thumb" aria-hidden="true"><span class="lg-thumb-face"></span></span>
+                            <input type="range" id="cfg" min="1" max="6" step="0.5" value="1.5" aria-label="Guidance CFG">
+                        </div>
+                    </div>
+
+                    <div class="field-stack">
+                        <div class="sub-label">
+                            <span>Seed (0 = random)</span>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="number" id="seed" class="solid-input" min="0" value="0">
+                            <button type="button" class="solid-button" id="randomSeedBtn" aria-label="Randomize Seed">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="switch-row">
+                        <span style="font-size: 0.84rem; font-weight: 600;">CPU only</span>
+                        <button type="button" role="switch" class="lg-switch" id="forcecpu" aria-checked="false" aria-label="CPU only">
+                            <span class="lg-switch-fill" aria-hidden="true"></span>
+                            <span class="lg-switch-thumb" aria-hidden="true"><span class="lg-thumb-face"></span></span>
                         </button>
                     </div>
-                </section>
+                </div>
             </div>
-        </div>
-    </main>
 
-    <div class="snackbar" id="snackbar">Ready</div>
+            <button type="button" class="solid-button hero-btn solid-button-primary" id="go" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Generate</span>
+            </button>
+
+            <div class="status-line" id="status">Initializing…</div>
+        </section>
+
+        <!-- 3. Pixel Editor Card (Above Generated Sprites) -->
+        <section class="solid-card">
+            <div class="card-header-row">
+                <span class="field-label">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+                    <span>Pixel Editor</span>
+                </span>
+                <span class="badge-pill mono" id="coordsDisplay">16×16 · X:0 Y:0</span>
+            </div>
+
+            <!-- Editor Toolbar -->
+            <div class="editor-toolbar">
+                <div class="tool-group">
+                    <button type="button" class="solid-button solid-button-icon active" data-tool="pencil" aria-label="Pencil" title="Pencil">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+                    </button>
+
+                    <!-- Interactive Color Swatch + Hex Code Button next to Pencil -->
+                    <button type="button" class="color-pill-btn" id="colorPickerBtn" aria-label="Color Picker" title="Color Picker">
+                        <span class="swatch-dot" id="activeSwatchDot" style="background-color: #FF004D;"></span>
+                        <span id="activeHexLabel">#FF004D</span>
+                    </button>
+
+                    <button type="button" class="solid-button solid-button-icon" data-tool="eraser" aria-label="Eraser" title="Eraser">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1l10-10c.6-.6 1.5-.6 2.1 0l6 6c.6.6.6 1.5 0 2.1L13 20"/><path d="M6 11l7 7"/></svg>
+                    </button>
+
+                    <button type="button" class="solid-button solid-button-icon" data-tool="bucket" aria-label="Flood Fill" title="Flood Fill">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11l-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11z"/><path d="M5 2l5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 2-3 2-3s2 1.4 2 3z"/></svg>
+                    </button>
+
+                    <button type="button" class="solid-button solid-button-icon" data-tool="picker" aria-label="Eyedropper" title="Eyedropper">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22l1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="M15 6l3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4z"/></svg>
+                    </button>
+                </div>
+
+                <div class="tool-group">
+                    <button type="button" class="solid-button solid-button-icon" id="mirrorToggle" aria-label="Horizontal Mirror" title="Horizontal Mirror">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="8 8 4 12 8 16"/><polyline points="16 8 20 12 16 16"/></svg>
+                    </button>
+
+                    <button type="button" class="solid-button solid-button-icon" id="undoBtn" aria-label="Undo" title="Undo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                    </button>
+
+                    <button type="button" class="solid-button solid-button-icon" id="redoBtn" aria-label="Redo" title="Redo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+                    </button>
+
+                    <button type="button" class="solid-button solid-button-icon active" id="gridToggle" aria-label="Toggle Grid" title="Toggle Grid">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+                    </button>
+
+                    <button type="button" class="solid-button solid-button-icon" id="clearCanvasBtn" aria-label="Clear Canvas" title="Clear Canvas">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                </div>
+
+                <!-- Custom Salist HSV / Hex / RGB Color Picker Popover -->
+                <div class="color-popover" id="colorPopover" role="dialog" aria-label="Color Picker">
+                    <div class="sv-box" id="svBox">
+                        <canvas id="svCanvas" width="268" height="140"></canvas>
+                        <div class="sv-cursor" id="svCursor"></div>
+                    </div>
+                    <input type="range" id="hueSlider" class="hue-slider" min="0" max="360" value="342" aria-label="Hue">
+                    <div class="hex-row">
+                        <span class="swatch-dot" id="popoverSwatchDot" style="background-color: #FF004D; width: 28px; height: 28px;"></span>
+                        <input type="text" id="hexInput" class="solid-input" value="#FF004D" maxlength="7" aria-label="Hex Color">
+                    </div>
+                    <div class="rgb-grid">
+                        <label class="rgb-col">R<input type="number" id="rgbR" min="0" max="255" value="255"></label>
+                        <label class="rgb-col">G<input type="number" id="rgbG" min="0" max="255" value="0"></label>
+                        <label class="rgb-col">B<input type="number" id="rgbB" min="0" max="255" value="77"></label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 16x16 Checkerboard Canvas Stage -->
+            <div class="editor-stage" id="editorStage">
+                <div class="canvas-frame">
+                    <canvas id="editorCanvas" width="16" height="16"></canvas>
+                    <canvas id="gridOverlay"></canvas>
+                </div>
+            </div>
+
+            <div class="editor-footer-row">
+                <button type="button" class="solid-button solid-button-primary" id="exportPngBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="8 12 12 16 16 12"/><line x1="12" y1="8" x2="12" y2="16"/></svg>
+                    <span>Export PNG (16×)</span>
+                </button>
+                <button type="button" class="solid-button" id="exportSvgBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    <span>Export SVG</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. Generated Sprites Card (Bottom) -->
+        <section class="solid-card">
+            <div class="card-header-row">
+                <span class="field-label">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                    <span>Generated Sprites</span>
+                </span>
+                <span class="badge-pill" id="spritesCountBadge">0 sprites</span>
+            </div>
+            <div class="sprites-grid" id="grid">
+                <div class="empty-state">No sprites generated yet.</div>
+            </div>
+        </section>
+    </main>
 
     <script>
     "use strict";
 
-    // ---------- Exact Asset & Streaming Weight Loader (AnticPan/mini-pixel-art) ----------
+    // ---------- Exact Inference Engine from mini-pixel-art ----------
     const b64 = s => {
-        const bin = atob(s);
-        const a = new Uint8Array(bin.length);
+        const bin = atob(s), a = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
         return a.buffer;
     };
@@ -1328,10 +846,9 @@
         }
         const r = await fetch("models/" + name);
         if (!r.ok) throw new Error(`models/${name}: HTTP ${r.status}`);
-        if (!onProgress || !r.body) {
-            return r.arrayBuffer();
-        }
-        const contentLength = Number(r.headers.get("Content-Length")) || 0;
+        if (!onProgress || !r.body) return r.arrayBuffer();
+
+        const total = Number(r.headers.get("Content-Length")) || 0;
         const reader = r.body.getReader();
         const chunks = [];
         let received = 0;
@@ -1340,7 +857,7 @@
             if (done) break;
             chunks.push(value);
             received += value.length;
-            onProgress(received, contentLength);
+            onProgress(received, total);
         }
         const out = new Uint8Array(received);
         let offset = 0;
@@ -1351,14 +868,12 @@
         return out.buffer;
     }
 
-    const assetJSON = async (name, onProgress) =>
-        JSON.parse(new TextDecoder().decode(await assetBin(name, onProgress)));
-
+    const assetJSON = async (name, onProgress) => JSON.parse(new TextDecoder().decode(await assetBin(name, onProgress)));
     const TEXT_LEN = 12;
+
     const PAD = 0, UNK = 1, NULL = 2;
-    let VOCAB = null;
-    let PALETTE = null;   // Float32Array [4096*3], [-1, 1], corresponding to indices 1..4096
-    let PAL_RGB = null;   // Uint8Array [4097*3]
+    let VOCAB, PALETTE;          // PALETTE: Float32Array [4096*3], [-1,1], index 1..4096
+    let PAL_RGB;                 // Uint8Array [4097*3]
 
     function tokenize(caption, textLen) {
         const words = caption.toLowerCase().match(/[a-z0-9]+(?:[-'][a-z0-9]+)*/g) || [];
@@ -1371,74 +886,42 @@
             truncated: words.length > textLen
         };
     }
+    const nullIds = n => { const a = new Array(n).fill(PAD); a[0] = NULL; return a; };
 
-    const nullIds = n => {
-        const a = new Array(n).fill(PAD);
-        a[0] = NULL;
-        return a;
-    };
-
-    // ---------- Model Weight Unpacker (int8 quantized + float32) ----------
+    // ---------- Weights ----------
     async function loadModel(name, onProgress) {
         if (onProgress) onProgress({ stage: "json", received: 0, total: 0 });
         const meta = await assetJSON(name + ".json");
         const buf = await assetBin(name + ".bin", (received, total) => {
             if (onProgress) onProgress({ stage: "bin", received, total });
         });
-
         const raw = {}, P = {};
         for (const t of meta.tensors) raw[t.name] = t;
         for (const t of meta.tensors) {
             if (t.name.endsWith(".scale")) continue;
             const n = t.shape.reduce((a, b) => a * b, 1);
             if (t.dtype === "int8") {
-                const q = new Int8Array(buf, t.offset, n);
-                const s = raw[t.name + ".scale"];
-                const sc = new Float32Array(buf, s.offset, t.shape[0]);
-                const cols = n / t.shape[0];
-                const w = new Float32Array(n);
-                for (let r = 0; r < t.shape[0]; r++) {
-                    for (let c = 0; c < cols; c++) {
-                        w[r * cols + c] = q[r * cols + c] * sc[r];
-                    }
-                }
+                const q = new Int8Array(buf, t.offset, n), s = raw[t.name + ".scale"];
+                const sc = new Float32Array(buf, s.offset, t.shape[0]), cols = n / t.shape[0], w = new Float32Array(n);
+                for (let r = 0; r < t.shape[0]; r++) for (let c = 0; c < cols; c++) w[r * cols + c] = q[r * cols + c] * sc[r];
                 P[t.name] = w;
-            } else {
-                P[t.name] = new Float32Array(buf, t.offset, n).slice();
-            }
+            } else P[t.name] = new Float32Array(buf, t.offset, n).slice();
         }
         const c = meta.config;
-        const m = {
-            meta,
-            P,
-            D: c.width,
-            depth: c.depth,
-            H: c.heads,
-            p: c.patch,
-            G: 16 / c.patch,
-            mlp: c.mlp_ratio,
-            textLen: c.text_len
-        };
-        m.pd = 4 * m.p * m.p;
-        m.Npix = m.G * m.G;
-        m.N = 1 + m.textLen + m.Npix;
-        m.hd = m.D / m.H;
+        const m = { meta, P, D: c.width, depth: c.depth, H: c.heads, p: c.patch, G: 16 / c.patch, mlp: c.mlp_ratio, textLen: c.text_len };
+        m.pd = 4 * m.p * m.p; m.Npix = m.G * m.G; m.N = 1 + m.textLen + m.Npix; m.hd = m.D / m.H;
         m.pixPos = sincos2d(m.G, m.D);
         return m;
     }
 
     function sincos2d(grid, dim) {
         const q = dim / 4, out = new Float32Array(grid * grid * dim);
-        for (let y = 0; y < grid; y++) {
-            for (let x = 0; x < grid; x++) {
-                const r = (y * grid + x) * dim;
-                for (let i = 0; i < q; i++) {
-                    const om = 1 / Math.pow(10000, i / q);
-                    out[r + i] = Math.sin(y * om);
-                    out[r + q + i] = Math.cos(y * om);
-                    out[r + 2 * q + i] = Math.sin(x * om);
-                    out[r + 3 * q + i] = Math.cos(x * om);
-                }
+        for (let y = 0; y < grid; y++) for (let x = 0; x < grid; x++) {
+            const r = (y * grid + x) * dim;
+            for (let i = 0; i < q; i++) {
+                const om = 1 / Math.pow(10000, i / q);
+                out[r + i] = Math.sin(y * om); out[r + q + i] = Math.cos(y * om);
+                out[r + 2 * q + i] = Math.sin(x * om); out[r + 3 * q + i] = Math.cos(x * om);
             }
         }
         return out;
@@ -1450,8 +933,7 @@
         for (let r = 0; r < rows; r++) {
             const xo = r * K, yo = r * M;
             for (let o = 0; o < M; o++) {
-                const wo = o * K;
-                let s = b ? b[o] : 0;
+                const wo = o * K; let s = b ? b[o] : 0;
                 for (let k = 0; k < K; k++) s += X[xo + k] * W[wo + k];
                 if (relu && s < 0) s = 0;
                 Y[yo + o] = accumulate ? Y[yo + o] + s : s;
@@ -1459,27 +941,21 @@
         }
         return Y;
     }
-
     function layerNorm(X, rows, D, g, b, out) {
         const Y = out || new Float32Array(rows * D);
         for (let r = 0; r < rows; r++) {
-            const o = r * D;
-            let mu = 0, v = 0;
+            const o = r * D; let mu = 0, v = 0;
             for (let i = 0; i < D; i++) mu += X[o + i];
             mu /= D;
-            for (let i = 0; i < D; i++) {
-                const d = X[o + i] - mu;
-                v += d * d;
-            }
+            for (let i = 0; i < D; i++) { const d = X[o + i] - mu; v += d * d; }
             const inv = 1 / Math.sqrt(v / D + 1e-5);
             for (let i = 0; i < D; i++) Y[o + i] = (X[o + i] - mu) * inv * g[i] + b[i];
         }
         return Y;
     }
-
     const silu = v => v / (1 + Math.exp(-v));
 
-    // ---------- Embeddings & Patchify ----------
+    // ---------- Embeddings ----------
     function textTokens(m, ids) {
         const P = m.P, td = m.meta.config.text_dim, E = new Float32Array(m.textLen * td);
         ids.forEach((id, i) => E.set(P["text_emb.weight"].subarray(id * td, id * td + td), i * td));
@@ -1487,52 +963,24 @@
         for (let i = 0; i < T.length; i++) T[i] += P["text_pos"][i];
         return T;
     }
-
     function timeToken(m, t) {
         const D = m.D, half = D / 2, f = new Float32Array(D);
-        for (let i = 0; i < half; i++) {
-            const a = t * 1000 * Math.exp(-Math.log(10000) * i / half);
-            f[i] = Math.sin(a);
-            f[half + i] = Math.cos(a);
-        }
+        for (let i = 0; i < half; i++) { const a = t * 1000 * Math.exp(-Math.log(10000) * i / half); f[i] = Math.sin(a); f[half + i] = Math.cos(a); }
         const h = linear(f, 1, D, m.P["time_mlp.0.0.weight"], m.P["time_mlp.0.0.bias"], D);
         for (let i = 0; i < D; i++) h[i] = silu(h[i]);
         return linear(h, 1, D, m.P["time_mlp.0.2.weight"], m.P["time_mlp.0.2.bias"], D);
     }
-
     function patchify(m, z) {
         const { p, G, pd } = m, out = new Float32Array(m.Npix * pd);
-        for (let gy = 0; gy < G; gy++) {
-            for (let gx = 0; gx < G; gx++) {
-                for (let c = 0; c < 4; c++) {
-                    for (let py = 0; py < p; py++) {
-                        for (let px = 0; px < p; px++) {
-                            out[(gy * G + gx) * pd + c * p * p + py * p + px] =
-                                z[c * 256 + (gy * p + py) * 16 + gx * p + px];
-                        }
-                    }
-                }
-            }
-        }
+        for (let gy = 0; gy < G; gy++) for (let gx = 0; gx < G; gx++) for (let c = 0; c < 4; c++) for (let py = 0; py < p; py++) for (let px = 0; px < p; px++)
+            out[(gy * G + gx) * pd + c * p * p + py * p + px] = z[c * 256 + (gy * p + py) * 16 + gx * p + px];
         return out;
     }
-
     function unpatchifyInto(m, y, out) {
         const { p, G, pd } = m;
-        for (let gy = 0; gy < G; gy++) {
-            for (let gx = 0; gx < G; gx++) {
-                for (let c = 0; c < 4; c++) {
-                    for (let py = 0; py < p; py++) {
-                        for (let px = 0; px < p; px++) {
-                            out[c * 256 + (gy * p + py) * 16 + gx * p + px] =
-                                y[(gy * G + gx) * pd + c * p * p + py * p + px];
-                        }
-                    }
-                }
-            }
-        }
+        for (let gy = 0; gy < G; gy++) for (let gx = 0; gx < G; gx++) for (let c = 0; c < 4; c++) for (let py = 0; py < p; py++) for (let px = 0; px < p; px++)
+            out[c * 256 + (gy * p + py) * 16 + gx * p + px] = y[(gy * G + gx) * pd + c * p * p + py * p + px];
     }
-
     function assemble(m, zs, t, txts) {
         const { D, N, Npix } = m, B = zs.length, X = new Float32Array(B * N * D), tt = timeToken(m, t);
         for (let b = 0; b < B; b++) {
@@ -1545,21 +993,18 @@
         }
         return X;
     }
-
     function head(m, X, B) {
         const { D, N, Npix, pd } = m, outs = [];
         for (let b = 0; b < B; b++) {
             const sl = X.subarray((b * N + 1 + m.textLen) * D, (b + 1) * N * D);
             const h = layerNorm(sl, Npix, D, m.P["norm_out.weight"], m.P["norm_out.bias"]);
             const y = linear(h, Npix, D, m.P["pix_out.weight"], m.P["pix_out.bias"], pd);
-            const z = new Float32Array(1024);
-            unpatchifyInto(m, y, z);
-            outs.push(z);
+            const z = new Float32Array(1024); unpatchifyInto(m, y, z); outs.push(z);
         }
         return outs;
     }
 
-    // ---------- CPU Backbone ----------
+    // ---------- Backbone: CPU ----------
     function blocksCPU(m, X, B) {
         const { D, N, H, hd, P } = m, R = B * N, F = m.mlp * D;
         const h = new Float32Array(R * D), qkv = new Float32Array(R * 3 * D), att = new Float32Array(R * D), f = new Float32Array(R * F);
@@ -1568,31 +1013,17 @@
             const pre = "blocks." + l + ".";
             layerNorm(X, R, D, P[pre + "norm1.weight"], P[pre + "norm1.bias"], h);
             linear(h, R, D, P[pre + "qkv.weight"], P[pre + "qkv.bias"], 3 * D, qkv);
-            for (let b = 0; b < B; b++) {
-                for (let hh = 0; hh < H; hh++) {
-                    for (let i = 0; i < N; i++) {
-                        const qo = (b * N + i) * 3 * D + hh * hd;
-                        let mx = -Infinity;
-                        for (let j = 0; j < N; j++) {
-                            const ko = (b * N + j) * 3 * D + D + hh * hd;
-                            let d = 0;
-                            for (let c = 0; c < hd; c++) d += qkv[qo + c] * qkv[ko + c];
-                            s[j] = d * sc;
-                            if (s[j] > mx) mx = s[j];
-                        }
-                        let sum = 0;
-                        for (let j = 0; j < N; j++) {
-                            s[j] = Math.exp(s[j] - mx);
-                            sum += s[j];
-                        }
-                        const oo = (b * N + i) * D + hh * hd;
-                        for (let c = 0; c < hd; c++) att[oo + c] = 0;
-                        for (let j = 0; j < N; j++) {
-                            const vo = (b * N + j) * 3 * D + 2 * D + hh * hd, w = s[j] / sum;
-                            for (let c = 0; c < hd; c++) att[oo + c] += w * qkv[vo + c];
-                        }
-                    }
+            for (let b = 0; b < B; b++) for (let hh = 0; hh < H; hh++) for (let i = 0; i < N; i++) {
+                const qo = (b * N + i) * 3 * D + hh * hd; let mx = -Infinity;
+                for (let j = 0; j < N; j++) {
+                    const ko = (b * N + j) * 3 * D + D + hh * hd; let d = 0;
+                    for (let c = 0; c < hd; c++) d += qkv[qo + c] * qkv[ko + c];
+                    s[j] = d * sc; if (s[j] > mx) mx = s[j];
                 }
+                let sum = 0; for (let j = 0; j < N; j++) { s[j] = Math.exp(s[j] - mx); sum += s[j]; }
+                const oo = (b * N + i) * D + hh * hd;
+                for (let c = 0; c < hd; c++) att[oo + c] = 0;
+                for (let j = 0; j < N; j++) { const vo = (b * N + j) * 3 * D + 2 * D + hh * hd, w = s[j] / sum; for (let c = 0; c < hd; c++) att[oo + c] += w * qkv[vo + c]; }
             }
             linear(att, R, D, P[pre + "proj.weight"], P[pre + "proj.bias"], D, X, true);
             layerNorm(X, R, D, P[pre + "norm2.weight"], P[pre + "norm2.bias"], h);
@@ -1602,7 +1033,7 @@
         return X;
     }
 
-    // ---------- WebGPU Backbone & WGSL Compute Shaders ----------
+    // ---------- Backbone: WebGPU ----------
     const WGSL_MM = `
 struct P { rows: u32, K: u32, M: u32, flags: u32, sx: u32, sw: u32, sy: u32, H: u32,
            xO: u32, xB: u32, xH: u32, wO: u32, wB: u32, wH: u32, yO: u32, yB: u32, yH: u32, scale: f32, p0: u32, p1: u32 };
@@ -1656,7 +1087,6 @@ fn main(@builtin(workgroup_id) wg: vec3u, @builtin(local_invocation_id) l: vec3u
     }
   }
 }`;
-
     const WGSL_SOFTMAX = `
 struct P { rows: u32, N: u32, a: u32, b: u32 };
 @group(0) @binding(0) var<uniform> p: P;
@@ -1669,7 +1099,6 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
   var s = 0.0; for (var j = 0u; j < p.N; j++) { let e = exp(S[o + j] - m); S[o + j] = e; s += e; }
   let inv = 1.0 / s; for (var j = 0u; j < p.N; j++) { S[o + j] = S[o + j] * inv; }
 }`;
-
     const WGSL_LN = `
 struct P { rows: u32, D: u32, a: u32, b: u32 };
 @group(0) @binding(0) var<uniform> p: P;
@@ -1687,95 +1116,50 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
   let inv = 1.0 / sqrt(v / f32(p.D) + 1e-5);
   for (var i = 0u; i < p.D; i++) { Y[o + i] = (X[o + i] - mu) * inv * G[i] + Bt[i]; }
 }`;
-
     class GPUBackbone {
         static async create(m) {
             if (!navigator.gpu) return null;
             const adapter = await navigator.gpu.requestAdapter();
             if (!adapter) return null;
-            const dev = await adapter.requestDevice({
-                requiredLimits: {
-                    maxStorageBufferBindingSize: Math.min(adapter.limits.maxStorageBufferBindingSize, 1 << 30),
-                    maxBufferSize: Math.min(adapter.limits.maxBufferSize, 1 << 30)
-                }
-            });
+            const dev = await adapter.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: Math.min(adapter.limits.maxStorageBufferBindingSize, 1 << 30), maxBufferSize: Math.min(adapter.limits.maxBufferSize, 1 << 30) } });
             return new GPUBackbone(dev, m);
         }
         constructor(dev, m) {
-            this.dev = dev;
-            this.m = m;
-            this.cache = new Map();
-            const mk = code => dev.createComputePipeline({
-                layout: "auto",
-                compute: { module: dev.createShaderModule({ code }), entryPoint: "main" }
-            });
-            this.pMM = mk(WGSL_MM);
-            this.pLN = mk(WGSL_LN);
-            this.pSM = mk(WGSL_SOFTMAX);
+            this.dev = dev; this.m = m; this.cache = new Map();
+            const mk = code => dev.createComputePipeline({ layout: "auto", compute: { module: dev.createShaderModule({ code }), entryPoint: "main" } });
+            this.pMM = mk(WGSL_MM); this.pLN = mk(WGSL_LN); this.pSM = mk(WGSL_SOFTMAX);
             this.dummy = this.buf(new Float32Array(4), GPUBufferUsage.STORAGE);
             this.W = {};
-            for (const [k, v] of Object.entries(m.P)) {
-                if (k.startsWith("blocks.")) this.W[k] = this.buf(v, GPUBufferUsage.STORAGE);
-            }
+            for (const [k, v] of Object.entries(m.P)) if (k.startsWith("blocks.")) this.W[k] = this.buf(v, GPUBufferUsage.STORAGE);
         }
         buf(data, usage) {
-            const b = this.dev.createBuffer({
-                size: Math.max(16, data.byteLength),
-                usage: usage | GPUBufferUsage.COPY_DST
-            });
-            this.dev.queue.writeBuffer(b, 0, data);
-            return b;
+            const b = this.dev.createBuffer({ size: Math.max(16, data.byteLength), usage: usage | GPUBufferUsage.COPY_DST });
+            this.dev.queue.writeBuffer(b, 0, data); return b;
         }
-        uni(a) {
-            return this.buf(new Uint32Array(a), GPUBufferUsage.UNIFORM);
-        }
+        uni(a) { return this.buf(new Uint32Array(a), GPUBufferUsage.UNIFORM); }
         plan(B) {
             if (this.cache.has(B)) return this.cache.get(B);
             const m = this.m, { D, N, H, hd } = m, R = B * N, F = m.mlp * D, dev = this.dev, S = GPUBufferUsage.STORAGE;
             const mkb = n => dev.createBuffer({ size: n * 4, usage: S | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC });
             const x = mkb(R * D), h = mkb(R * D), qkv = mkb(R * 3 * D), att = mkb(R * D), f = mkb(R * F), sc = mkb(B * H * N * N);
             const read = dev.createBuffer({ size: R * D * 4, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
-            const bg = (pipe, entries) => dev.createBindGroup({
-                layout: pipe.getBindGroupLayout(0),
-                entries: entries.map(([binding, buffer]) => ({ binding, resource: { buffer } }))
-            });
+            const bg = (pipe, entries) => dev.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: entries.map(([binding, buffer]) => ({ binding, resource: { buffer } })) });
             const mm = (X, W, bias, Y, o) => {
                 const u = new ArrayBuffer(80), U = new Uint32Array(u), Fv = new Float32Array(u);
                 const flags = (o.relu ? 1 : 0) | (o.acc ? 2 : 0) | (bias ? 4 : 0) | (o.tw ? 8 : 0);
-                U.set([
-                    o.rows, o.K, o.M, flags, o.sx, o.sw, o.sy, o.H || 1,
-                    o.xO || 0, o.xB || 0, o.xH || 0,
-                    o.wO || 0, o.wB || 0, o.wH || 0,
-                    o.yO || 0, o.yB || 0, o.yH || 0
-                ]);
+                U.set([o.rows, o.K, o.M, flags, o.sx, o.sw, o.sy, o.H || 1, o.xO || 0, o.xB || 0, o.xH || 0, o.wO || 0, o.wB || 0, o.wH || 0, o.yO || 0, o.yB || 0, o.yH || 0]);
                 Fv[17] = o.scale || 1;
-                return {
-                    pipe: this.pMM,
-                    bg: bg(this.pMM, [[0, this.buf(u, GPUBufferUsage.UNIFORM)], [1, X], [2, W], [3, bias || this.dummy], [4, Y]]),
-                    wg: [Math.ceil(o.M / 64), Math.ceil(o.rows / 64), o.Z || 1]
-                };
+                return { pipe: this.pMM, bg: bg(this.pMM, [[0, this.buf(u, GPUBufferUsage.UNIFORM)], [1, X], [2, W], [3, bias || this.dummy], [4, Y]]),
+                         wg: [Math.ceil(o.M / 64), Math.ceil(o.rows / 64), o.Z || 1] };
             };
             const lin = (X, W, b, Y, K, M, extra) => mm(X, W, b, Y, { rows: R, K, M, sx: K, sw: K, sy: M, ...extra });
-            const ln = (X, g, b, Y) => ({
-                pipe: this.pLN,
-                bg: bg(this.pLN, [[0, this.uni([R, D, 0, 0])], [1, X], [2, g], [3, b], [4, Y]]),
-                wg: [Math.ceil(R / 64), 1, 1]
-            });
+            const ln = (X, g, b, Y) => ({ pipe: this.pLN, bg: bg(this.pLN, [[0, this.uni([R, D, 0, 0])], [1, X], [2, g], [3, b], [4, Y]]), wg: [Math.ceil(R / 64), 1, 1] });
             const smRows = B * H * N;
-            const softmax = {
-                pipe: this.pSM,
-                bg: bg(this.pSM, [[0, this.uni([smRows, N, 0, 0])], [4, sc]]),
-                wg: [Math.min(65535, Math.ceil(smRows / 64)), Math.ceil(smRows / 64 / 65535), 1]
-            };
-            const qk = mm(qkv, qkv, null, sc, {
-                rows: N, K: hd, M: N, sx: 3 * D, sw: 3 * D, sy: N, H, Z: B * H,
-                xB: N * 3 * D, xH: hd, wO: D, wB: N * 3 * D, wH: hd, yB: H * N * N, yH: N * N,
-                scale: 1 / Math.sqrt(hd)
-            });
-            const pv = mm(sc, qkv, null, att, {
-                rows: N, K: N, M: hd, sx: N, sw: 3 * D, sy: D, H, Z: B * H, tw: true,
-                xB: H * N * N, xH: N * N, wO: 2 * D, wB: N * 3 * D, wH: hd, yB: N * D, yH: hd
-            });
+            const softmax = { pipe: this.pSM, bg: bg(this.pSM, [[0, this.uni([smRows, N, 0, 0])], [4, sc]]), wg: [Math.min(65535, Math.ceil(smRows / 64)), Math.ceil(smRows / 64 / 65535), 1] };
+            const qk = mm(qkv, qkv, null, sc, { rows: N, K: hd, M: N, sx: 3 * D, sw: 3 * D, sy: N, H, Z: B * H, xB: N * 3 * D, xH: hd,
+                                                wO: D, wB: N * 3 * D, wH: hd, yB: H * N * N, yH: N * N, scale: 1 / Math.sqrt(hd) });
+            const pv = mm(sc, qkv, null, att, { rows: N, K: N, M: hd, sx: N, sw: 3 * D, sy: D, H, Z: B * H, tw: true, xB: H * N * N, xH: N * N,
+                                                wO: 2 * D, wB: N * 3 * D, wH: hd, yB: N * D, yH: hd });
             const ops = [], W = this.W;
             for (let l = 0; l < m.depth; l++) {
                 const p = n => W["blocks." + l + "." + n];
@@ -1788,18 +1172,13 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
                 ops.push(lin(f, p("fc2.weight"), p("fc2.bias"), x, F, D, { acc: true }));
             }
             const pl = { x, read, ops, bytes: R * D * 4 };
-            this.cache.set(B, pl);
-            return pl;
+            this.cache.set(B, pl); return pl;
         }
         async run(X, B) {
             const pl = this.plan(B), dev = this.dev;
             dev.queue.writeBuffer(pl.x, 0, X);
             const enc = dev.createCommandEncoder(), pass = enc.beginComputePass();
-            for (const op of pl.ops) {
-                pass.setPipeline(op.pipe);
-                pass.setBindGroup(0, op.bg);
-                pass.dispatchWorkgroups(op.wg[0], op.wg[1], op.wg[2]);
-            }
+            for (const op of pl.ops) { pass.setPipeline(op.pipe); pass.setBindGroup(0, op.bg); pass.dispatchWorkgroups(op.wg[0], op.wg[1], op.wg[2]); }
             pass.end();
             enc.copyBufferToBuffer(pl.x, 0, pl.read, 0, pl.bytes);
             dev.queue.submit([enc.finish()]);
@@ -1810,30 +1189,22 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
         }
     }
 
-    // ---------- Forward Pass & Flow-Matching Euler Sampler ----------
+    // ---------- Forward & Sampling ----------
     async function forward(m, gpu, zs, t, txts) {
         const B = zs.length, X = assemble(m, zs, t, txts);
         const Y = gpu ? await gpu.run(X, B) : blocksCPU(m, X, B);
         return head(m, Y, B);
     }
-
     function grid(steps, tStop) {
         if (tStop > 0) {
             if (steps === 1) return [1, 0];
-            const a = [];
-            for (let i = 0; i < steps; i++) a.push(1 + (tStop - 1) * i / (steps - 1));
-            a.push(0);
-            return a;
+            const a = []; for (let i = 0; i < steps; i++) a.push(1 + (tStop - 1) * i / (steps - 1)); a.push(0); return a;
         }
-        const a = [];
-        for (let i = 0; i <= steps; i++) a.push(1 - i / steps);
-        return a;
+        const a = []; for (let i = 0; i <= steps; i++) a.push(1 - i / steps); return a;
     }
-
     async function generate(m, gpu, idsList, noises, steps, cfg, cfgA, tStop, onStep) {
         const n = idsList.length, useCfg = cfg !== 1 || cfgA !== 1;
-        const condT = idsList.map(ids => textTokens(m, ids));
-        const nullT = textTokens(m, nullIds(m.textLen));
+        const condT = idsList.map(ids => textTokens(m, ids)), nullT = textTokens(m, nullIds(m.textLen));
         const txts = useCfg ? condT.concat(new Array(n).fill(nullT)) : condT;
         const zs = noises.map(z => Float32Array.from(z));
         const ts = grid(steps, tStop);
@@ -1851,72 +1222,47 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
         }
         return zs.map(decode);
     }
-
     function decode(z) {
         const tok = new Int32Array(256);
         for (let i = 0; i < 256; i++) {
-            if (z[768 + i] < 0) {
-                tok[i] = 0;
-                continue;
-            }
-            const r = z[i], g = z[256 + i], b = z[512 + i];
-            let best = 1e9, bi = 0;
+            if (z[768 + i] < 0) { tok[i] = 0; continue; }
+            const r = z[i], g = z[256 + i], b = z[512 + i]; let best = 1e9, bi = 0;
             for (let k = 0; k < 4096; k++) {
-                const dr = r - PALETTE[3 * k];
-                const dg = g - PALETTE[3 * k + 1];
-                const db = b - PALETTE[3 * k + 2];
-                const d = dr * dr + dg * dg + db * db;
-                if (d < best) {
-                    best = d;
-                    bi = k;
-                }
+                const dr = r - PALETTE[3 * k], dg = g - PALETTE[3 * k + 1], db = b - PALETTE[3 * k + 2], d = dr * dr + dg * dg + db * db;
+                if (d < best) { best = d; bi = k; }
             }
             tok[i] = bi + 1;
         }
         return tok;
     }
-
-    function mulberry32(a) {
-        return () => {
-            a |= 0;
-            a = a + 0x6D2B79F5 | 0;
-            let t = Math.imul(a ^ a >>> 15, 1 | a);
-            t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-            return ((t ^ t >>> 14) >>> 0) / 4294967296;
-        };
-    }
-
+    function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
     function gaussNoise(seed, n) {
         const rnd = mulberry32(seed), out = [];
         for (let k = 0; k < n; k++) {
             const z = new Float32Array(1024);
-            for (let i = 0; i < 1024; i += 2) {
-                const u = Math.max(rnd(), 1e-12), v = rnd(), r = Math.sqrt(-2 * Math.log(u));
-                z[i] = r * Math.cos(2 * Math.PI * v);
-                z[i + 1] = r * Math.sin(2 * Math.PI * v);
-            }
+            for (let i = 0; i < 1024; i += 2) { const u = Math.max(rnd(), 1e-12), v = rnd(), r = Math.sqrt(-2 * Math.log(u)); z[i] = r * Math.cos(2 * Math.PI * v); z[i + 1] = r * Math.sin(2 * Math.PI * v); }
             out.push(z);
         }
         return out;
     }
+    function alphaCfg(m, cfg) { const d = m.meta.sampler || { cfg: 1.5, cfg_alpha: 1.5 }; return d.cfg_alpha === d.cfg ? cfg : d.cfg_alpha; }
 
-    function alphaCfg(m, cfg) {
-        const d = m.meta.sampler || { cfg: 1.5, cfg_alpha: 1.5 };
-        return d.cfg_alpha === d.cfg ? cfg : d.cfg_alpha;
-    }
-
-    // ---------- Application State & Model Registry ----------
+    // ---------- UI & Salist Design System Implementation ----------
     const $ = id => document.getElementById(id);
 
-    const MODEL_DEFS = [
-        { id: "m-p1", title: "M-P1", params: "4.35M", defaultBadge: "Recommended", sub: "Balanced quality • 4.35M params" },
-        { id: "l-p1", title: "L-P1", params: "8.75M", defaultBadge: "Best Quality", sub: "Highest detail • 8.75M params" },
-        { id: "s-p1", title: "S-P1", params: "1.90M", defaultBadge: "Smallest", sub: "Ultra-compact • 1.90M params" },
-        { id: "m-p2", title: "M-P2", params: "4.36M", defaultBadge: "Patch 2 Faster", sub: "Faster DiT blocks • 4.36M params" }
+    const MODEL_CATALOG = [
+        { id: "l-p1", name: "Best Quality (L-P1)", meta: "8.75M params · patch 1" },
+        { id: "m-p1", name: "Balanced · Recommended (M-P1)", meta: "4.35M params · patch 1" },
+        { id: "m-p2", name: "Fast Patch · Balanced (M-P2)", meta: "4.36M params · patch 2" },
+        { id: "s-p1", name: "Fast · Compact (S-P1)", meta: "1.90M params · patch 1" }
     ];
 
-    const appState = {
-        availableModels: ["m-p1", "l-p1", "s-p1", "m-p2"],
+    const ICON_DOWNLOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="8 12 12 16 16 12"/><line x1="12" y1="8" x2="12" y2="16"/></svg>';
+    const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+    const ICON_SPINNER = '<span class="btn-spinner"></span>';
+
+    const state = {
+        availableModels: ["l-p1", "m-p1", "m-p2", "s-p1"],
         selectedModel: "m-p1",
         assetsReady: false,
         hasWebGPU: false,
@@ -1928,180 +1274,239 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
         isDrawing: false,
         undoStack: [],
         redoStack: [],
-        exportScale: 16,
         colorHSV: { h: 342, s: 1, v: 1 },
         brushHex: "#FF004D"
     };
 
     const loaded = {};
-    const loadingPromises = {};
+    const downloading = {};
     const gpuFor = {};
 
-    function showToast(msg) {
-        const sb = $("snackbar");
-        sb.textContent = msg;
-        sb.classList.add("show");
-        clearTimeout(sb._t);
-        sb._t = setTimeout(() => sb.classList.remove("show"), 2600);
+    // Top-center floating pill toast
+    function toast(msg, type = "info") {
+        const c = $("toastContainer");
+        const d = document.createElement("div");
+        d.className = "toast toast-" + type;
+        const icons = {
+            success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+            error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+            info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+        };
+        d.innerHTML = (icons[type] || icons.info) + "<span>" + msg + "</span>";
+        c.appendChild(d);
+        setTimeout(() => {
+            d.classList.add("removing");
+            setTimeout(() => d.remove(), 160);
+        }, 2400);
     }
 
-    function renderModelCards() {
-        const grid = $("modelGrid");
-        grid.innerHTML = "";
-        MODEL_DEFS.forEach(def => {
-            if (!appState.availableModels.includes(def.id)) return;
-            const isSelected = appState.selectedModel === def.id;
-            const isReady = Boolean(loaded[def.id]);
-            const isDownloading = Boolean(loadingPromises[def.id]) && !isReady;
+    // Inline button spinner helper
+    function setButtonBusy(btn, isBusy) {
+        if (!btn) return;
+        if (isBusy) {
+            btn._origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="btn-spinner"></span>';
+        } else {
+            if (btn._origHtml) btn.innerHTML = btn._origHtml;
+            btn.disabled = false;
+        }
+    }
 
-            const card = document.createElement("div");
-            card.className = `model-card${isSelected ? " selected" : ""}${isReady ? " ready" : ""}`;
-            card.setAttribute("role", "button");
-            card.setAttribute("tabindex", "0");
+    // Theme toggle (Section 7)
+    function setTheme(th) {
+        document.documentElement.setAttribute("data-theme", th);
+        try { localStorage.setItem("theme", th); } catch (e) {}
+        const icon = th === "dark"
+            ? '<svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+            : '<svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+        const cur = $("themeIcon");
+        if (cur) cur.outerHTML = icon;
+    }
 
-            let badgeText = def.defaultBadge;
-            if (isReady) badgeText = "Ready ✓";
-            else if (isDownloading) badgeText = "Downloading…";
+    // Custom Model Dropdown & Per-Row Download
+    function renderModelDropdown() {
+        const menu = $("modelDropdownMenu");
+        menu.innerHTML = "";
 
-            card.innerHTML = `
-                <div class="model-card-top">
-                    <span class="model-title">${def.title}</span>
-                    <span class="model-badge">${badgeText}</span>
-                </div>
-                <div class="model-sub">${def.sub}</div>
-            `;
+        const selectedEntry = MODEL_CATALOG.find(item => item.id === state.selectedModel) || MODEL_CATALOG[0];
+        $("selectedModelLabel").textContent = selectedEntry.name;
 
-            card.addEventListener("click", () => {
-                appState.selectedModel = def.id;
-                renderModelCards();
-                triggerModelDownload(def.id);
+        const pill = $("selectedModelStatus");
+        if (loaded[state.selectedModel]) {
+            pill.textContent = "Ready";
+            pill.className = "badge-pill status-ok";
+        } else if (downloading[state.selectedModel]) {
+            pill.textContent = "Downloading";
+            pill.className = "badge-pill status-warn";
+        } else {
+            pill.textContent = "Not Cached";
+            pill.className = "badge-pill";
+        }
+
+        MODEL_CATALOG.forEach(item => {
+            if (!state.availableModels.includes(item.id)) return;
+            const isSelected = state.selectedModel === item.id;
+            const isCached = Boolean(loaded[item.id]);
+            const isBusy = Boolean(downloading[item.id]) && !isCached;
+
+            const row = document.createElement("div");
+            row.className = `model-row${isSelected ? " selected" : ""}`;
+            row.setAttribute("role", "option");
+            row.setAttribute("aria-selected", isSelected ? "true" : "false");
+
+            const info = document.createElement("div");
+            info.className = "model-row-info";
+            info.innerHTML = `<span class="model-row-title">${item.name}</span><span class="model-row-meta">${item.meta}</span>`;
+
+            const dlBtn = document.createElement("button");
+            dlBtn.type = "button";
+            dlBtn.className = `model-dl-btn${isCached ? " cached" : ""}${isBusy ? " downloading" : ""}`;
+            dlBtn.setAttribute("aria-label", isCached ? `${item.name} downloaded` : `Download ${item.name}`);
+            dlBtn.title = isCached ? "Downloaded" : "Download model";
+            dlBtn.innerHTML = isCached ? ICON_CHECK : (isBusy ? ICON_SPINNER : ICON_DOWNLOAD);
+
+            dlBtn.addEventListener("click", e => {
+                e.stopPropagation();
+                if (isCached || isBusy) return;
+                downloadModelOnly(item.id);
             });
-            card.addEventListener("keydown", e => {
-                if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    appState.selectedModel = def.id;
-                    renderModelCards();
-                    triggerModelDownload(def.id);
-                }
+
+            row.addEventListener("click", () => {
+                state.selectedModel = item.id;
+                renderModelDropdown();
+                closeModelDropdown();
             });
 
-            grid.appendChild(card);
+            row.append(info, dlBtn);
+            menu.appendChild(row);
         });
     }
 
-    async function getModel(name, showUI = true) {
-        const box = $("downloadBox");
-        const titleEl = $("downloadTitle");
-        const pctEl = $("downloadPercent");
-        const barEl = $("downloadBar");
-        const bytesEl = $("downloadBytes");
-        const statusEl = $("downloadStatus");
+    function openModelDropdown() {
+        $("modelDropdownMenu").classList.add("open");
+        $("modelDropdownTrigger").setAttribute("aria-expanded", "true");
+    }
 
-        if (!loadingPromises[name]) {
-            if (showUI) {
-                box.classList.add("visible");
-                titleEl.textContent = `Downloading ${name.toUpperCase()} (${name}.bin)`;
-                pctEl.textContent = "0%";
-                barEl.style.width = "0%";
-                bytesEl.textContent = "0.0 MB / — MB";
-                statusEl.textContent = `Fetching models/${name}.json…`;
-                $("status").textContent = `Downloading ${name}…`;
-            }
+    function closeModelDropdown() {
+        $("modelDropdownMenu").classList.remove("open");
+        $("modelDropdownTrigger").setAttribute("aria-expanded", "false");
+    }
 
-            loadingPromises[name] = loadModel(name, prog => {
-                if (!showUI || appState.selectedModel !== name) return;
-                if (prog.stage === "bin") {
-                    const mbRec = (prog.received / 1048576).toFixed(2);
-                    if (prog.total > 0) {
-                        const pct = Math.min(100, Math.round((prog.received / prog.total) * 100));
-                        const mbTot = (prog.total / 1048576).toFixed(2);
-                        barEl.style.width = pct + "%";
-                        pctEl.textContent = pct + "%";
-                        bytesEl.textContent = `${mbRec} MB / ${mbTot} MB`;
-                    } else {
-                        bytesEl.textContent = `${mbRec} MB downloaded`;
-                    }
-                    statusEl.textContent = `Streaming models/${name}.bin…`;
+    async function ensureModelLoaded(name) {
+        if (loaded[name]) return loaded[name];
+        if (downloading[name]) return downloading[name];
+
+        const meter = $("downloadMeter");
+        const label = $("downloadLabel");
+        const stat = $("downloadStat");
+        const fill = $("downloadFill");
+
+        meter.classList.add("show");
+        label.textContent = `Downloading ${name}.json…`;
+        stat.textContent = "0%";
+        fill.style.width = "0%";
+        $("status").textContent = `Downloading ${name}…`;
+
+        downloading[name] = loadModel(name, prog => {
+            if (prog.stage === "bin") {
+                const mbRec = (prog.received / 1048576).toFixed(2);
+                if (prog.total > 0) {
+                    const pct = Math.min(100, Math.round((prog.received / prog.total) * 100));
+                    const mbTot = (prog.total / 1048576).toFixed(2);
+                    label.textContent = `Downloading ${name}.bin (${mbRec} / ${mbTot} MB)`;
+                    stat.textContent = `${pct}%`;
+                    fill.style.width = `${pct}%`;
+                } else {
+                    label.textContent = `Downloading ${name}.bin (${mbRec} MB)`;
+                    stat.textContent = `${mbRec} MB`;
                 }
-            }).then(m => {
-                loaded[name] = m;
-                renderModelCards();
-                return m;
-            }).catch(err => {
-                delete loadingPromises[name];
-                delete loaded[name];
-                renderModelCards();
-                throw err;
-            });
-
-            renderModelCards();
-        }
-
-        const m = await loadingPromises[name];
-        const useCpuOnly = $("forcecpu").checked;
-
-        if (!useCpuOnly && !(name in gpuFor)) {
-            if (showUI && appState.selectedModel === name) {
-                statusEl.textContent = "Compiling WebGPU WGSL shaders…";
             }
+        }).then(async m => {
+            loaded[name] = m;
+            delete downloading[name];
+            const cpuOnly = $("forcecpu").getAttribute("aria-checked") === "true";
+            if (!cpuOnly && !(name in gpuFor)) {
+                label.textContent = `Compiling WebGPU shaders for ${name}…`;
+                try {
+                    gpuFor[name] = await GPUBackbone.create(m);
+                } catch (e) {
+                    console.warn(e);
+                    gpuFor[name] = null;
+                }
+            }
+            fill.style.width = "100%";
+            stat.textContent = "100%";
+            label.textContent = `${name.toUpperCase()} cached`;
+            renderModelDropdown();
+            setTimeout(() => {
+                if (Object.keys(downloading).length === 0) meter.classList.remove("show");
+            }, 900);
+            return m;
+        }).catch(err => {
+            delete downloading[name];
+            delete loaded[name];
+            meter.classList.remove("show");
+            renderModelDropdown();
+            throw err;
+        });
+
+        renderModelDropdown();
+        return downloading[name];
+    }
+
+    async function downloadModelOnly(name) {
+        if (!state.assetsReady || loaded[name] || downloading[name]) return;
+        try {
+            await ensureModelLoaded(name);
+            const cpuOnly = $("forcecpu").getAttribute("aria-checked") === "true";
+            const dev = (!cpuOnly && gpuFor[name]) ? "WebGPU" : "CPU";
+            $("status").textContent = `Model ${name} ready (${dev})`;
+            toast(`Downloaded ${name.toUpperCase()}`, "success");
+        } catch (err) {
+            $("status").textContent = `Download failed: ${err.message}`;
+            toast(`Failed: ${err.message}`, "error");
+        }
+    }
+
+    async function getModel(name) {
+        const m = await ensureModelLoaded(name);
+        const cpuOnly = $("forcecpu").getAttribute("aria-checked") === "true";
+        if (cpuOnly) return [m, null];
+        if (!(name in gpuFor)) {
             try {
                 gpuFor[name] = await GPUBackbone.create(m);
             } catch (e) {
-                console.warn("WebGPU fallback to CPU:", e);
+                console.warn(e);
                 gpuFor[name] = null;
             }
         }
-
-        if (showUI && appState.selectedModel === name) {
-            const devLabel = (!useCpuOnly && gpuFor[name]) ? "WebGPU Ready" : "CPU Ready";
-            barEl.style.width = "100%";
-            pctEl.textContent = "100%";
-            statusEl.textContent = `${name.toUpperCase()} cached (${devLabel})`;
-            $("status").textContent = `${name.toUpperCase()} ready (${!useCpuOnly && gpuFor[name] ? "WebGPU" : "CPU"})`;
-            setTimeout(() => {
-                if (appState.selectedModel === name) box.classList.remove("visible");
-            }, 900);
-        }
-
-        return [m, useCpuOnly ? null : gpuFor[name]];
+        return [m, gpuFor[name]];
     }
 
-    function triggerModelDownload(name) {
-        if (!appState.assetsReady) return;
-        getModel(name, true).catch(err => {
-            $("downloadBox").classList.remove("visible");
-            $("status").textContent = "Failed to load " + name + ": " + err.message;
-            showToast("Failed to download " + name + ": " + err.message);
-        });
-    }
-
+    // Closed-Vocabulary Check
     function checkCaption() {
-        const cap = $("caption").value;
-        const { wordCount, unknown, truncated } = tokenize(cap, TEXT_LEN);
-        $("tokenCountLabel").textContent = `${Math.min(wordCount, TEXT_LEN)} / ${TEXT_LEN} tokens`;
-
-        const warnBox = $("warn");
-        const warnText = $("warnText");
-        const msgs = [];
-        if (unknown.length) msgs.push(`Not in vocabulary: ${unknown.join(", ")} (ignored).`);
-        if (truncated) msgs.push(`More than ${TEXT_LEN} words; the rest are cut.`);
-
-        if (msgs.length > 0) {
-            warnText.textContent = msgs.join(" ");
-            warnBox.classList.add("visible");
+        const { wordCount, unknown, truncated } = tokenize($("caption").value, TEXT_LEN);
+        $("tokenCount").textContent = `${Math.min(wordCount, TEXT_LEN)} / ${TEXT_LEN}`;
+        const warnBar = $("vocabWarn");
+        const warnText = $("vocabWarnText");
+        const parts = [];
+        if (unknown.length) parts.push(`Not in vocabulary: ${unknown.join(", ")} (ignored).`);
+        if (truncated) parts.push(`More than ${TEXT_LEN} words; the rest are cut.`);
+        if (parts.length) {
+            warnText.textContent = parts.join(" ");
+            warnBar.classList.add("show");
         } else {
-            warnBox.classList.remove("visible");
+            warnBar.classList.remove("show");
         }
     }
 
+    // Sprite Tile Renderer
     function tokensToImageData(tok) {
         const im = new ImageData(16, 16);
         for (let i = 0; i < 256; i++) {
             const k = tok[i];
-            im.data[4 * i] = PAL_RGB[3 * k];
-            im.data[4 * i + 1] = PAL_RGB[3 * k + 1];
-            im.data[4 * i + 2] = PAL_RGB[3 * k + 2];
-            im.data[4 * i + 3] = k ? 255 : 0;
+            im.data.set([PAL_RGB[3 * k], PAL_RGB[3 * k + 1], PAL_RGB[3 * k + 2], k ? 255 : 0], 4 * i);
         }
         return im;
     }
@@ -2110,50 +1515,49 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
         const c = document.createElement("canvas");
         c.width = 16;
         c.height = 16;
-        const tctx = c.getContext("2d");
-        tctx.putImageData(tokensToImageData(tok), 0, 0);
+        const ctx = c.getContext("2d");
+        ctx.putImageData(tokensToImageData(tok), 0, 0);
 
-        const tile = document.createElement("div");
-        tile.className = `sprite-tile${index === appState.activeTileIndex ? " active" : ""}`;
-        tile.title = "Load sprite into 16×16 editor";
+        const d = document.createElement("div");
+        d.className = `sprite-tile${index === state.activeTileIndex ? " active" : ""}`;
 
-        const metaRow = document.createElement("div");
-        metaRow.className = "tile-actions";
+        const bar = document.createElement("div");
+        bar.className = "tile-bar";
 
-        const tag = document.createElement("span");
-        tag.className = "tile-tag mono";
-        tag.textContent = `#${index + 1}`;
+        const idxSpan = document.createElement("span");
+        idxSpan.className = "tile-idx";
+        idxSpan.textContent = `#${index + 1}`;
 
-        const dl = document.createElement("a");
-        dl.className = "tile-dl";
-        dl.textContent = "PNG";
-        dl.href = c.toDataURL("image/png");
-        dl.download = label + ".png";
-        dl.addEventListener("click", e => e.stopPropagation());
+        const a = document.createElement("a");
+        a.className = "tile-dl";
+        a.textContent = "PNG";
+        a.href = c.toDataURL("image/png");
+        a.download = label + ".png";
+        a.addEventListener("click", e => e.stopPropagation());
 
-        metaRow.append(tag, dl);
-        tile.append(c, metaRow);
+        bar.append(idxSpan, a);
+        d.append(c, bar);
 
-        tile.addEventListener("click", () => {
-            appState.activeTileIndex = index;
-            document.querySelectorAll(".sprite-tile").forEach((el, idx) => {
-                el.classList.toggle("active", idx === index);
-            });
-            loadImageDataToEditor(tctx.getImageData(0, 0, 16, 16));
-            showToast(`Loaded sprite #${index + 1} into editor`);
+        d.addEventListener("click", () => {
+            state.activeTileIndex = index;
+            document.querySelectorAll(".sprite-tile").forEach((el, idx) => el.classList.toggle("active", idx === index));
+            loadToEditor(ctx.getImageData(0, 0, 16, 16));
+            toast(`Loaded sprite #${index + 1}`, "info");
         });
 
-        return tile;
+        return d;
     }
 
+    // Run Generation
     async function run() {
-        if (!appState.assetsReady || appState.isGenerating) return;
-        appState.isGenerating = true;
-        $("go").disabled = true;
+        if (!state.assetsReady || state.isGenerating) return;
+        state.isGenerating = true;
+        const btn = $("go");
+        setButtonBusy(btn, true);
 
         try {
-            const name = appState.selectedModel;
-            const [m, gpu] = await getModel(name, true);
+            const name = state.selectedModel;
+            const [m, gpu] = await getModel(name);
             const n = Math.max(1, Math.min(32, +$("count").value | 0));
             const steps = Math.max(1, Math.min(100, +$("steps").value | 0));
             const cfg = +$("cfg").value || 1;
@@ -2161,9 +1565,9 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
             const tStop = 0.05;
 
             const { ids } = tokenize($("caption").value, m.textLen);
-            const seed = seed0 || (1 + Math.floor(Math.random() * 2147483646));
-
+            const seed = seed0 || 1 + Math.floor(Math.random() * 2147483646);
             const t0 = performance.now();
+
             const toks = await generate(
                 m,
                 gpu,
@@ -2178,47 +1582,50 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
                     await new Promise(r => setTimeout(r, 0));
                 }
             );
-            const ms = performance.now() - t0;
 
-            appState.activeTileIndex = 0;
+            const ms = performance.now() - t0;
+            state.activeTileIndex = 0;
             $("grid").replaceChildren(...toks.map((t, i) => drawTile(t, `${name}-seed${seed}-${i}`, i)));
+            $("spritesCountBadge").textContent = `${toks.length} ${toks.length === 1 ? "sprite" : "sprites"}`;
 
             if (toks.length > 0) {
-                loadImageDataToEditor(tokensToImageData(toks[0]));
+                loadToEditor(tokensToImageData(toks[0]));
             }
 
-            const devName = gpu ? "WebGPU" : "CPU";
-            $("status").textContent = `${devName}: ${n} images in ${(ms / 1000).toFixed(2)} s, ${(ms / n).toFixed(0)} ms each (${steps} steps, guidance ${cfg}, seed ${seed})`;
+            const dev = gpu ? "WebGPU" : "CPU";
+            $("status").textContent = `${dev}: ${n} images in ${(ms / 1000).toFixed(2)} s, ${(ms / n).toFixed(0)} ms each (${steps} steps, guidance ${cfg}, seed ${seed})`;
+            toast(`Generated ${n} sprites`, "success");
         } catch (e) {
             $("status").textContent = "Error: " + e.message;
             console.error(e);
-            showToast("Generation error: " + e.message);
+            toast(e.message, "error");
         } finally {
-            appState.isGenerating = false;
-            $("go").disabled = !appState.assetsReady;
+            state.isGenerating = false;
+            setButtonBusy(btn, false);
+            btn.disabled = !state.assetsReady;
         }
     }
 
-    // ---------- Interactive 16×16 Pixel Editor ----------
+    // ---------- 16×16 Pixel Editor ----------
     const editorCanvas = $("editorCanvas");
     const eCtx = editorCanvas.getContext("2d", { willReadFrequently: true });
     const gridOverlay = $("gridOverlay");
     const gCtx = gridOverlay.getContext("2d");
 
-    function resizeEditorDisplay() {
+    function resizeEditorCanvas() {
         const stage = $("editorStage");
-        const maxW = Math.max(224, Math.min(352, (stage.clientWidth || 320) - 40));
-        const pxSize = Math.max(224, Math.floor(maxW / 16) * 16);
-        editorCanvas.style.width = pxSize + "px";
-        editorCanvas.style.height = pxSize + "px";
-        gridOverlay.width = pxSize;
-        gridOverlay.height = pxSize;
-        drawPixelGrid();
+        const avail = Math.max(224, Math.min(352, (stage.clientWidth || 320) - 36));
+        const size = Math.max(224, Math.floor(avail / 16) * 16);
+        editorCanvas.style.width = size + "px";
+        editorCanvas.style.height = size + "px";
+        gridOverlay.width = size;
+        gridOverlay.height = size;
+        drawGrid();
     }
 
-    function drawPixelGrid() {
+    function drawGrid() {
         gCtx.clearRect(0, 0, gridOverlay.width, gridOverlay.height);
-        if (!appState.showGrid) return;
+        if (!state.showGrid) return;
         const step = gridOverlay.width / 16;
         gCtx.strokeStyle = "rgba(128, 128, 128, 0.30)";
         gCtx.lineWidth = 1;
@@ -2233,29 +1640,30 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
         gCtx.stroke();
     }
 
-    function saveUndoSnapshot() {
-        appState.undoStack.push(eCtx.getImageData(0, 0, 16, 16));
-        if (appState.undoStack.length > 40) appState.undoStack.shift();
-        appState.redoStack = [];
+    function pushUndo() {
+        state.undoStack.push(eCtx.getImageData(0, 0, 16, 16));
+        if (state.undoStack.length > 40) state.undoStack.shift();
+        state.redoStack = [];
     }
 
-    function loadImageDataToEditor(imgData) {
-        saveUndoSnapshot();
+    function loadToEditor(imgData) {
+        pushUndo();
         eCtx.putImageData(imgData, 0, 0);
     }
 
-    function syncActiveTileThumbnail() {
+    function syncActiveTile() {
         const tiles = document.querySelectorAll(".sprite-tile");
-        const activeTile = tiles[appState.activeTileIndex];
-        if (!activeTile) return;
-        const tc = activeTile.querySelector("canvas");
-        const dl = activeTile.querySelector("a.tile-dl");
-        if (tc) {
-            tc.getContext("2d").putImageData(eCtx.getImageData(0, 0, 16, 16), 0, 0);
-            if (dl) dl.href = tc.toDataURL("image/png");
+        const tile = tiles[state.activeTileIndex];
+        if (!tile) return;
+        const c = tile.querySelector("canvas");
+        const a = tile.querySelector("a.tile-dl");
+        if (c) {
+            c.getContext("2d").putImageData(eCtx.getImageData(0, 0, 16, 16), 0, 0);
+            if (a) a.href = c.toDataURL("image/png");
         }
     }
 
+    // Color Helpers & Custom HSV / Hex / RGB Picker
     function hexToRgb(hex) {
         const clean = hex.replace("#", "");
         if (clean.length !== 6) return null;
@@ -2284,8 +1692,7 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
 
     function rgbToHsv(r, g, b) {
         r /= 255; g /= 255; b /= 255;
-        const max = Math.max(r, g, b), min = Math.min(r, g, b);
-        const d = max - min;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
         let h = 0;
         const s = max === 0 ? 0 : d / max;
         const v = max;
@@ -2297,89 +1704,82 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
         return { h: Math.round(h), s, v };
     }
 
-    // ---------- Custom Material 3 HSV / Hex / RGB Color Picker Popover ----------
     const svCanvas = $("svCanvas");
     const svCtx = svCanvas.getContext("2d");
 
-    function renderSVGradient() {
+    function renderSV() {
         const w = svCanvas.width, h = svCanvas.height;
-        const [hr, hg, hb] = hsvToRgb(appState.colorHSV.h, 1, 1);
+        const [hr, hg, hb] = hsvToRgb(state.colorHSV.h, 1, 1);
         svCtx.fillStyle = `rgb(${hr}, ${hg}, ${hb})`;
         svCtx.fillRect(0, 0, w, h);
 
-        const whiteGrad = svCtx.createLinearGradient(0, 0, w, 0);
-        whiteGrad.addColorStop(0, "rgba(255,255,255,1)");
-        whiteGrad.addColorStop(1, "rgba(255,255,255,0)");
-        svCtx.fillStyle = whiteGrad;
+        const wg = svCtx.createLinearGradient(0, 0, w, 0);
+        wg.addColorStop(0, "rgba(255,255,255,1)");
+        wg.addColorStop(1, "rgba(255,255,255,0)");
+        svCtx.fillStyle = wg;
         svCtx.fillRect(0, 0, w, h);
 
-        const blackGrad = svCtx.createLinearGradient(0, 0, 0, h);
-        blackGrad.addColorStop(0, "rgba(0,0,0,0)");
-        blackGrad.addColorStop(1, "rgba(0,0,0,1)");
-        svCtx.fillStyle = blackGrad;
+        const bg = svCtx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, "rgba(0,0,0,0)");
+        bg.addColorStop(1, "rgba(0,0,0,1)");
+        svCtx.fillStyle = bg;
         svCtx.fillRect(0, 0, w, h);
     }
 
     function updateColorUI(syncInputs = true) {
-        const { h, s, v } = appState.colorHSV;
+        const { h, s, v } = state.colorHSV;
         const [r, g, b] = hsvToRgb(h, s, v);
         const hex = rgbToHex(r, g, b);
-        appState.brushHex = hex;
+        state.brushHex = hex;
 
-        $("activeSwatchCircle").style.backgroundColor = hex;
-        $("activeHexDisplay").textContent = hex;
-        $("popoverPreviewCircle").style.backgroundColor = hex;
+        $("activeSwatchDot").style.backgroundColor = hex;
+        $("activeHexLabel").textContent = hex;
+        $("popoverSwatchDot").style.backgroundColor = hex;
 
         $("svCursor").style.left = (s * 100) + "%";
         $("svCursor").style.top = ((1 - v) * 100) + "%";
         $("hueSlider").value = h;
 
         if (syncInputs) {
-            $("hexTextInput").value = hex;
+            $("hexInput").value = hex;
             $("rgbR").value = r;
             $("rgbG").value = g;
             $("rgbB").value = b;
         }
-        renderSVGradient();
+        renderSV();
     }
 
     function setColorFromRgb(r, g, b, syncInputs = true) {
         r = Math.max(0, Math.min(255, r | 0));
         g = Math.max(0, Math.min(255, g | 0));
         b = Math.max(0, Math.min(255, b | 0));
-        appState.colorHSV = rgbToHsv(r, g, b);
+        state.colorHSV = rgbToHsv(r, g, b);
         updateColorUI(syncInputs);
     }
 
-    function handleSVPointer(e) {
+    function handleSV(e) {
         const rect = $("svBox").getBoundingClientRect();
-        const s = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        const v = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top) / rect.height));
-        appState.colorHSV.s = s;
-        appState.colorHSV.v = v;
+        state.colorHSV.s = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        state.colorHSV.v = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top) / rect.height));
         updateColorUI(true);
     }
 
-    let svDragging = false;
+    let svDrag = false;
     $("svBox").addEventListener("pointerdown", e => {
         e.preventDefault();
         $("svBox").setPointerCapture(e.pointerId);
-        svDragging = true;
-        handleSVPointer(e);
+        svDrag = true;
+        handleSV(e);
     });
-    $("svBox").addEventListener("pointermove", e => {
-        if (svDragging) handleSVPointer(e);
-    });
-    $("svBox").addEventListener("pointerup", () => {
-        svDragging = false;
-    });
+    $("svBox").addEventListener("pointermove", e => { if (svDrag) handleSV(e); });
+    $("svBox").addEventListener("pointerup", () => { svDrag = false; });
 
     $("hueSlider").addEventListener("input", e => {
-        appState.colorHSV.h = Number(e.target.value);
+        state.colorHSV.h = Number(e.target.value);
         updateColorUI(true);
     });
 
-    $("hexTextInput").addEventListener("input", e => {
+    $("hexInput").addEventListener("input", e => {
         let val = e.target.value.trim();
         if (!val.startsWith("#")) val = "#" + val;
         const rgb = hexToRgb(val);
@@ -2394,99 +1794,75 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
     ["rgbR", "rgbG", "rgbB"].forEach(id => {
         $(id).addEventListener("input", () => {
             setColorFromRgb(+$("rgbR").value, +$("rgbG").value, +$("rgbB").value, false);
-            $("hexTextInput").value = appState.brushHex;
+            $("hexInput").value = state.brushHex;
         });
     });
 
-    $("colorPickerToggle").addEventListener("click", e => {
+    $("colorPickerBtn").addEventListener("click", e => {
         e.stopPropagation();
         const pop = $("colorPopover");
-        const isOpen = pop.classList.toggle("visible");
-        $("colorPickerToggle").classList.toggle("open", isOpen);
+        const isOpen = pop.classList.toggle("open");
+        $("colorPickerBtn").classList.toggle("open", isOpen);
         if (isOpen) {
-            renderSVGradient();
-            // Switch back to pencil automatically if user opens color picker
-            document.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("active", b.dataset.tool === "pencil"));
-            appState.editorTool = "pencil";
+            renderSV();
+            selectTool("pencil");
         }
     });
 
-    document.addEventListener("click", e => {
-        const pop = $("colorPopover");
-        const btn = $("colorPickerToggle");
-        if (pop.classList.contains("visible") && !pop.contains(e.target) && !btn.contains(e.target)) {
-            pop.classList.remove("visible");
-            btn.classList.remove("open");
-        }
-    });
-
-    // ---------- Canvas Drawing Tools ----------
-    function getPixelCoords(e) {
+    // Drawing Operations
+    function getCoords(e) {
         const rect = editorCanvas.getBoundingClientRect();
         const x = Math.floor(((e.clientX - rect.left) / rect.width) * 16);
         const y = Math.floor(((e.clientY - rect.top) / rect.height) * 16);
-        return {
-            x: Math.max(0, Math.min(15, x)),
-            y: Math.max(0, Math.min(15, y))
-        };
+        return { x: Math.max(0, Math.min(15, x)), y: Math.max(0, Math.min(15, y)) };
     }
 
-    function floodFill16(startX, startY, fillHex) {
-        const imgData = eCtx.getImageData(0, 0, 16, 16);
-        const d = imgData.data;
-        const rgb = hexToRgb(fillHex);
+    function floodFill(sx, sy, hex) {
+        const img = eCtx.getImageData(0, 0, 16, 16);
+        const d = img.data;
+        const rgb = hexToRgb(hex);
         if (!rgb) return;
         const [fr, fg, fb] = rgb;
-
-        const sIdx = (startY * 16 + startX) * 4;
+        const sIdx = (sy * 16 + sx) * 4;
         const sr = d[sIdx], sg = d[sIdx + 1], sb = d[sIdx + 2], sa = d[sIdx + 3];
         if (sr === fr && sg === fg && sb === fb && sa === 255) return;
 
-        const queue = [[startX, startY]];
+        const q = [[sx, sy]];
         const seen = new Uint8Array(256);
-
-        while (queue.length > 0) {
-            const [x, y] = queue.pop();
+        while (q.length) {
+            const [x, y] = q.pop();
             const pos = y * 16 + x;
             if (seen[pos]) continue;
             seen[pos] = 1;
-
             const idx = pos * 4;
             if (d[idx] === sr && d[idx + 1] === sg && d[idx + 2] === sb && d[idx + 3] === sa) {
-                d[idx] = fr;
-                d[idx + 1] = fg;
-                d[idx + 2] = fb;
-                d[idx + 3] = 255;
-                if (x > 0) queue.push([x - 1, y]);
-                if (x < 15) queue.push([x + 1, y]);
-                if (y > 0) queue.push([x, y - 1]);
-                if (y < 15) queue.push([x, y + 1]);
+                d[idx] = fr; d[idx + 1] = fg; d[idx + 2] = fb; d[idx + 3] = 255;
+                if (x > 0) q.push([x - 1, y]);
+                if (x < 15) q.push([x + 1, y]);
+                if (y > 0) q.push([x, y - 1]);
+                if (y < 15) q.push([x, y + 1]);
             }
         }
-        eCtx.putImageData(imgData, 0, 0);
+        eCtx.putImageData(img, 0, 0);
     }
 
-    function applyToolAt(x, y) {
-        if (appState.editorTool === "pencil") {
-            eCtx.fillStyle = appState.brushHex;
+    function drawAt(x, y) {
+        if (state.editorTool === "pencil") {
+            eCtx.fillStyle = state.brushHex;
             eCtx.fillRect(x, y, 1, 1);
-            if (appState.mirrorX) {
-                eCtx.fillRect(15 - x, y, 1, 1);
-            }
-        } else if (appState.editorTool === "eraser") {
+            if (state.mirrorX) eCtx.fillRect(15 - x, y, 1, 1);
+        } else if (state.editorTool === "eraser") {
             eCtx.clearRect(x, y, 1, 1);
-            if (appState.mirrorX) {
-                eCtx.clearRect(15 - x, y, 1, 1);
-            }
-        } else if (appState.editorTool === "bucket") {
-            floodFill16(x, y, appState.brushHex);
-        } else if (appState.editorTool === "picker") {
+            if (state.mirrorX) eCtx.clearRect(15 - x, y, 1, 1);
+        } else if (state.editorTool === "bucket") {
+            floodFill(x, y, state.brushHex);
+        } else if (state.editorTool === "picker") {
             const px = eCtx.getImageData(x, y, 1, 1).data;
             if (px[3] > 0) {
                 setColorFromRgb(px[0], px[1], px[2], true);
-                showToast(`Sampled ${appState.brushHex}`);
+                toast(`Sampled ${state.brushHex}`, "info");
             } else {
-                showToast("Transparent pixel (alpha = 0)");
+                toast("Transparent pixel", "info");
             }
         }
     }
@@ -2494,46 +1870,51 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
     editorCanvas.addEventListener("pointerdown", e => {
         e.preventDefault();
         editorCanvas.setPointerCapture(e.pointerId);
-        const { x, y } = getPixelCoords(e);
-        saveUndoSnapshot();
-        appState.isDrawing = true;
-        applyToolAt(x, y);
+        const { x, y } = getCoords(e);
+        pushUndo();
+        state.isDrawing = true;
+        drawAt(x, y);
     });
 
     editorCanvas.addEventListener("pointermove", e => {
-        const { x, y } = getPixelCoords(e);
-        $("coordsDisplay").textContent = `X: ${x}, Y: ${y}`;
-        if (!appState.isDrawing) return;
-        if (appState.editorTool === "pencil" || appState.editorTool === "eraser") {
-            applyToolAt(x, y);
+        const { x, y } = getCoords(e);
+        $("coordsDisplay").textContent = `16×16 · X:${x} Y:${y}`;
+        if (state.isDrawing && (state.editorTool === "pencil" || state.editorTool === "eraser")) {
+            drawAt(x, y);
         }
     });
 
     editorCanvas.addEventListener("pointerup", () => {
-        if (appState.isDrawing) {
-            appState.isDrawing = false;
-            syncActiveTileThumbnail();
+        if (state.isDrawing) {
+            state.isDrawing = false;
+            syncActiveTile();
         }
     });
 
-    // ---------- Export Functions ----------
-    function exportEditorPNG() {
-        const scale = appState.exportScale;
-        const out = document.createElement("canvas");
-        out.width = 16 * scale;
-        out.height = 16 * scale;
-        const octx = out.getContext("2d");
-        octx.imageSmoothingEnabled = false;
-        octx.drawImage(editorCanvas, 0, 0, out.width, out.height);
-
-        const link = document.createElement("a");
-        link.download = `sixel-16x16-${scale}x.png`;
-        link.href = out.toDataURL("image/png");
-        link.click();
-        showToast(`Exported ${out.width}×${out.height} PNG`);
+    function selectTool(tool) {
+        state.editorTool = tool;
+        document.querySelectorAll("[data-tool]").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.tool === tool);
+        });
     }
 
-    function exportEditorSVG() {
+    // Export PNG (16x) & SVG
+    function exportPNG16x() {
+        const out = document.createElement("canvas");
+        out.width = 256;
+        out.height = 256;
+        const octx = out.getContext("2d");
+        octx.imageSmoothingEnabled = false;
+        octx.drawImage(editorCanvas, 0, 0, 256, 256);
+
+        const a = document.createElement("a");
+        a.download = "sixel-16x16-256px.png";
+        a.href = out.toDataURL("image/png");
+        a.click();
+        toast("Exported 256×256 PNG", "success");
+    }
+
+    function exportSVG() {
         const d = eCtx.getImageData(0, 0, 16, 16).data;
         let rects = "";
         for (let y = 0; y < 16; y++) {
@@ -2546,160 +1927,185 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
         }
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">${rects}</svg>`;
         const blob = new Blob([svg], { type: "image/svg+xml" });
-        const link = document.createElement("a");
-        link.download = "sixel-16x16.svg";
-        link.href = URL.createObjectURL(blob);
-        link.click();
-        showToast("Exported vector SVG");
+        const a = document.createElement("a");
+        a.download = "sixel-16x16.svg";
+        a.href = URL.createObjectURL(blob);
+        a.click();
+        toast("Exported SVG", "success");
     }
 
-    // ---------- Event Listeners & Initialization ----------
-    $("caption").addEventListener("input", checkCaption);
-    $("caption").addEventListener("keydown", e => {
-        if (e.key === "Enter") run();
+    // Glisse Slider Progress Updater
+    function updateSliderProgress(slider) {
+        const min = parseFloat(slider.min) || 0;
+        const max = parseFloat(slider.max) || 100;
+        const val = parseFloat(slider.value) || min;
+        const progress = max > min ? Math.min(1, Math.max(0, (val - min) / (max - min))) : 0;
+        slider.closest(".lg-slider").style.setProperty("--lg-progress", progress);
+    }
+
+    // Event Wiring
+    document.querySelectorAll(".lg-slider input").forEach(sl => {
+        updateSliderProgress(sl);
+        sl.addEventListener("input", () => updateSliderProgress(sl));
     });
 
-    $("count").addEventListener("input", e => {
-        $("countVal").textContent = e.target.value;
-    });
-    $("steps").addEventListener("input", e => {
-        $("stepsVal").textContent = e.target.value;
-    });
-    $("cfg").addEventListener("input", e => {
-        $("cfgVal").textContent = parseFloat(e.target.value).toFixed(1);
-    });
+    $("count").addEventListener("input", e => { $("countVal").textContent = e.target.value; });
+    $("steps").addEventListener("input", e => { $("stepsVal").textContent = e.target.value; });
+    $("cfg").addEventListener("input", e => { $("cfgVal").textContent = parseFloat(e.target.value).toFixed(1); });
 
     $("randomSeedBtn").addEventListener("click", () => {
         $("seed").value = 1 + Math.floor(Math.random() * 2147483646);
     });
 
-    $("forcecpu").addEventListener("change", () => {
-        const cpuOnly = $("forcecpu").checked;
-        $("runtimeDot").className = "runtime-dot " + (cpuOnly || !appState.hasWebGPU ? "cpu" : "webgpu");
-        $("runtimeText").textContent = cpuOnly ? "CPU Only" : (appState.hasWebGPU ? "WebGPU Ready" : "CPU Ready");
+    // Glisse Switch (Section 6.5)
+    document.querySelectorAll(".lg-switch").forEach(sw => {
+        sw.addEventListener("click", () => {
+            const next = sw.getAttribute("aria-checked") !== "true";
+            sw.setAttribute("aria-checked", next);
+            if (sw.id === "forcecpu") {
+                updateRuntimeBadge();
+            }
+        });
     });
 
+    // Settings Accordion Toggle
+    $("settingsToggle").addEventListener("click", () => {
+        const panel = $("settingsPanel");
+        const isOpen = panel.classList.toggle("open");
+        $("settingsToggle").setAttribute("aria-expanded", isOpen ? "true" : "false");
+    });
+
+    // Model Dropdown Trigger & Outside Click
+    $("modelDropdownTrigger").addEventListener("click", e => {
+        e.stopPropagation();
+        const isOpen = $("modelDropdownMenu").classList.contains("open");
+        if (isOpen) closeModelDropdown();
+        else openModelDropdown();
+    });
+
+    document.addEventListener("click", e => {
+        if (!$("modelDropdownWrap").contains(e.target)) {
+            closeModelDropdown();
+        }
+        const pop = $("colorPopover");
+        const btn = $("colorPickerBtn");
+        if (pop.classList.contains("open") && !pop.contains(e.target) && !btn.contains(e.target)) {
+            pop.classList.remove("open");
+            btn.classList.remove("open");
+        }
+    });
+
+    $("caption").addEventListener("input", checkCaption);
+    $("caption").addEventListener("keydown", e => { if (e.key === "Enter") run(); });
     $("go").addEventListener("click", run);
 
     document.querySelectorAll("[data-tool]").forEach(btn => {
-        btn.addEventListener("click", () => {
-            document.querySelectorAll("[data-tool]").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            appState.editorTool = btn.dataset.tool;
-        });
+        btn.addEventListener("click", () => selectTool(btn.dataset.tool));
     });
 
     $("mirrorToggle").addEventListener("click", e => {
-        appState.mirrorX = !appState.mirrorX;
-        e.currentTarget.classList.toggle("active", appState.mirrorX);
-        showToast(appState.mirrorX ? "Horizontal mirror ON" : "Horizontal mirror OFF");
+        state.mirrorX = !state.mirrorX;
+        e.currentTarget.classList.toggle("active", state.mirrorX);
+        toast(state.mirrorX ? "Horizontal mirror on" : "Horizontal mirror off", "info");
     });
 
     $("gridToggle").addEventListener("click", e => {
-        appState.showGrid = !appState.showGrid;
-        e.currentTarget.classList.toggle("active", appState.showGrid);
-        drawPixelGrid();
+        state.showGrid = !state.showGrid;
+        e.currentTarget.classList.toggle("active", state.showGrid);
+        drawGrid();
     });
 
     $("undoBtn").addEventListener("click", () => {
-        if (appState.undoStack.length === 0) return;
-        appState.redoStack.push(eCtx.getImageData(0, 0, 16, 16));
-        eCtx.putImageData(appState.undoStack.pop(), 0, 0);
-        syncActiveTileThumbnail();
+        if (!state.undoStack.length) return;
+        state.redoStack.push(eCtx.getImageData(0, 0, 16, 16));
+        eCtx.putImageData(state.undoStack.pop(), 0, 0);
+        syncActiveTile();
     });
 
     $("redoBtn").addEventListener("click", () => {
-        if (appState.redoStack.length === 0) return;
-        appState.undoStack.push(eCtx.getImageData(0, 0, 16, 16));
-        eCtx.putImageData(appState.redoStack.pop(), 0, 0);
-        syncActiveTileThumbnail();
+        if (!state.redoStack.length) return;
+        state.undoStack.push(eCtx.getImageData(0, 0, 16, 16));
+        eCtx.putImageData(state.redoStack.pop(), 0, 0);
+        syncActiveTile();
     });
 
     $("clearCanvasBtn").addEventListener("click", () => {
-        saveUndoSnapshot();
+        pushUndo();
         eCtx.clearRect(0, 0, 16, 16);
-        syncActiveTileThumbnail();
-        showToast("Canvas cleared");
+        syncActiveTile();
+        toast("Canvas cleared", "info");
     });
 
-    document.querySelectorAll("#exportScaleGroup .segment-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-            document.querySelectorAll("#exportScaleGroup .segment-btn").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            appState.exportScale = parseInt(btn.dataset.scale, 10);
-            const px = 16 * appState.exportScale;
-            $("exportResLabel").textContent = `${px} × ${px} px`;
-        });
-    });
+    $("exportPngBtn").addEventListener("click", exportPNG16x);
+    $("exportSvgBtn").addEventListener("click", exportSVG);
 
-    $("exportPngBtn").addEventListener("click", exportEditorPNG);
-    $("exportSvgBtn").addEventListener("click", exportEditorSVG);
-
+    // Init Theme (Default dark)
+    setTheme(localStorage.getItem("theme") || "dark");
     $("themeToggle").addEventListener("click", () => {
-        const root = document.documentElement;
-        const isDark = root.getAttribute("data-theme") === "dark";
-        root.setAttribute("data-theme", isDark ? "light" : "dark");
-        $("themeToggle").querySelector("span").textContent = isDark ? "dark_mode" : "light_mode";
+        const cur = document.documentElement.getAttribute("data-theme");
+        setTheme(cur === "dark" ? "light" : "dark");
     });
 
-    window.addEventListener("resize", resizeEditorDisplay);
+    window.addEventListener("resize", resizeEditorCanvas);
 
+    function updateRuntimeBadge() {
+        const badge = $("runtimeBadge");
+        const cpuOnly = $("forcecpu").getAttribute("aria-checked") === "true";
+        if (!state.assetsReady) {
+            badge.textContent = "Error";
+            badge.className = "badge-pill status-err mono";
+            return;
+        }
+        if (!cpuOnly && state.hasWebGPU) {
+            badge.textContent = "WebGPU";
+            badge.className = "badge-pill status-ok mono";
+        } else {
+            badge.textContent = "CPU";
+            badge.className = "badge-pill mono";
+        }
+    }
+
+    // Boot Sequence
     (async function init() {
-        renderModelCards();
-        resizeEditorDisplay();
+        renderModelDropdown();
+        resizeEditorCanvas();
         updateColorUI(true);
 
         try {
             VOCAB = await assetJSON("vocab.json");
             PAL_RGB = new Uint8Array(await assetBin("palette.bin"));
             PALETTE = new Float32Array(4096 * 3);
-            for (let i = 0; i < 4096 * 3; i++) {
-                PALETTE[i] = PAL_RGB[3 + i] / 127.5 - 1;
-            }
+            for (let i = 0; i < 4096 * 3; i++) PALETTE[i] = PAL_RGB[3 + i] / 127.5 - 1;
 
-            let have = ["m-p1", "l-p1", "s-p1", "m-p2"];
-            try {
-                have = window.EMBED
-                    ? Object.keys(window.EMBED).filter(k => /^[a-z0-9-]+\.json$/.test(k) && k !== "vocab.json").map(k => k.slice(0, -5))
-                    : await assetJSON("models.json");
-            } catch (_) {}
+            const have = window.EMBED
+                ? Object.keys(window.EMBED).filter(k => /^[a-z0-9-]+\.json$/.test(k) && k !== "vocab.json").map(k => k.slice(0, -5))
+                : await assetJSON("models.json");
 
-            appState.availableModels = have;
-            if (!have.includes(appState.selectedModel) && have.length > 0) {
-                appState.selectedModel = have[0];
+            state.availableModels = have;
+            if (!have.includes(state.selectedModel) && have.length > 0) {
+                state.selectedModel = have[0];
             }
-            appState.assetsReady = true;
-            renderModelCards();
+            state.assetsReady = true;
+            renderModelDropdown();
             checkCaption();
 
             if (navigator.gpu) {
                 try {
                     const adapter = await navigator.gpu.requestAdapter();
-                    appState.hasWebGPU = Boolean(adapter);
+                    state.hasWebGPU = Boolean(adapter);
                 } catch (_) {}
             }
 
-            const dot = $("runtimeDot");
-            const rText = $("runtimeText");
-            if (appState.hasWebGPU && !$("forcecpu").checked) {
-                dot.className = "runtime-dot webgpu";
-                rText.textContent = "WebGPU Ready";
-                $("status").textContent = "Ready (WebGPU). Select a model or click Generate.";
-            } else {
-                dot.className = "runtime-dot cpu";
-                rText.textContent = "CPU Ready";
-                $("status").textContent = "Ready (no WebGPU, using CPU; slower).";
-            }
-
+            updateRuntimeBadge();
             $("go").disabled = false;
-            // Pre-download default recommended model immediately on load
-            triggerModelDownload(appState.selectedModel);
+            $("status").textContent = state.hasWebGPU
+                ? "Ready (WebGPU)"
+                : "Ready (no WebGPU, using CPU; slower)";
         } catch (e) {
-            $("runtimeDot").className = "runtime-dot err";
-            $("runtimeText").textContent = "Assets Missing";
-            $("assetErrorBanner").classList.add("visible");
-            $("assetErrorDetail").textContent =
-                `Failed to load ./models/ assets (${e.message}). Ensure models/vocab.json, models/palette.bin, and model .bin/.json checkpoints are served in ./models/.`;
+            state.assetsReady = false;
+            updateRuntimeBadge();
+            $("assetWarningBar").classList.add("show");
+            $("assetWarningText").textContent = "Failed to load: " + e.message;
             $("status").textContent = "Failed to load: " + e.message;
             $("go").disabled = true;
         }
