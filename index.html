@@ -803,7 +803,7 @@
             <div class="status-line" id="status">Initializing…</div>
         </section>
 
-        <!-- 3. Pixel Editor Card (Above Generated Sprites) -->
+        <!-- 3. Pixel Editor Card -->
         <section class="solid-card">
             <div class="card-header-row">
                 <span class="field-label">
@@ -824,7 +824,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
                     </button>
 
-                    <!-- Interactive Color Swatch + Hex Code Button next to Pencil -->
+                    <!-- Interactive Color Swatch + Hex Code Button -->
                     <button type="button" class="color-pill-btn" id="colorPickerBtn" aria-label="Color Picker" title="Color Picker">
                         <span class="swatch-dot" id="activeSwatchDot" style="background-color: #FF004D;"></span>
                         <span id="activeHexLabel">#FF004D</span>
@@ -861,7 +861,7 @@
                     </button>
                 </div>
 
-                <!-- Custom HSV / Hex / RGB Color Picker Popover (Bottom Sheet on Mobile) -->
+                <!-- Custom HSV / Hex / RGB Color Picker Popover -->
                 <div class="color-popover" id="colorPopover" role="dialog" aria-label="Color Picker">
                     <div class="sheet-handle" aria-hidden="true"></div>
                     <div class="sv-box" id="svBox">
@@ -901,7 +901,7 @@
             </div>
         </section>
 
-        <!-- 4. Generated Sprites Card (Bottom) -->
+        <!-- 4. Generated Sprites Card -->
         <section class="solid-card">
             <div class="card-header-row">
                 <span class="field-label">
@@ -919,7 +919,10 @@
     <script>
     "use strict";
 
-    // ---------- Resilient GitHub Pages Asset Loader (Range Resume + Stall Timeout + Cache API) ----------
+    // دانلود مستقیم از مخزن گیت‌هاب (دور زدن پراکسی کلودفلر دامنه)
+    // در صورت نیاز می‌توانید آدرس ریپازیتوری خودتان را جایگزین کنید:
+    // مثال: "https://USERNAME.github.io/REPO/models/"
+    const MODEL_BASE_URL = "https://anticpan.github.io/mini-pixel-art/models/";
     const MODEL_CACHE_NAME = "sixel-models-v1";
 
     const b64 = s => {
@@ -953,107 +956,54 @@
         } catch (_) {}
     }
 
-    async function assetBin(name, onProgress, maxRetries = 6) {
+    async function assetBin(name, onProgress) {
         if (window.EMBED) {
             if (!(name in window.EMBED)) throw new Error("missing embedded asset " + name);
             return b64(window.EMBED[name]);
         }
 
-        const url = "models/" + name;
+        const url = MODEL_BASE_URL + name;
 
-        // 1. Check persistent browser cache first
+        // بررسی کش مرورگر
         const cached = await getCachedAsset(url);
         if (cached) {
             if (onProgress) onProgress(cached.byteLength, cached.byteLength);
             return cached;
         }
 
-        // 2. Resumable streaming fetch for GitHub Pages / Fastly CDN
+        // دانلود مستقیم از GitHub Pages بدون هدرهای اضافی
+        const r = await fetch(url, { mode: "cors", credentials: "omit" });
+        if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
+
+        if (!r.body) {
+            const buf = await r.arrayBuffer();
+            if (onProgress) onProgress(buf.byteLength, buf.byteLength);
+            await putCachedAsset(url, buf);
+            return buf;
+        }
+
+        const total = Number(r.headers.get("Content-Length")) || 0;
+        const reader = r.body.getReader();
         const chunks = [];
         let received = 0;
-        let total = 0;
 
-        for (let attempt = 1; attempt <= maxRetries; attempt++) {
-            const controller = new AbortController();
-            let stallTimer = setTimeout(() => controller.abort(new Error("Stream stalled")), 10000);
-            const resetTimer = () => {
-                clearTimeout(stallTimer);
-                stallTimer = setTimeout(() => controller.abort(new Error("Stream stalled")), 10000);
-            };
-
-            try {
-                const headers = {};
-                if (received > 0) {
-                    headers["Range"] = `bytes=${received}-`;
-                }
-
-                const r = await fetch(url, {
-                    headers,
-                    signal: controller.signal,
-                    cache: "no-store"
-                });
-
-                if (!r.ok && r.status !== 206) {
-                    throw new Error(`models/${name}: HTTP ${r.status}`);
-                }
-
-                // If server ignored Range header and sent full 200 response, reset buffer
-                if (received > 0 && r.status === 200) {
-                    chunks.length = 0;
-                    received = 0;
-                }
-
-                if (r.status === 206) {
-                    const cr = r.headers.get("Content-Range");
-                    if (cr) {
-                        const match = cr.match(/\/(\d+)$/);
-                        if (match) total = Number(match[1]);
-                    }
-                } else {
-                    total = Number(r.headers.get("Content-Length")) || 0;
-                }
-
-                if (!r.body) {
-                    const buf = await r.arrayBuffer();
-                    clearTimeout(stallTimer);
-                    if (onProgress) onProgress(buf.byteLength, buf.byteLength);
-                    await putCachedAsset(url, buf);
-                    return buf;
-                }
-
-                const reader = r.body.getReader();
-                while (true) {
-                    const { done, value } = await reader.read();
-                    if (done) break;
-                    resetTimer();
-                    chunks.push(value);
-                    received += value.length;
-                    if (onProgress) onProgress(received, total);
-                }
-                clearTimeout(stallTimer);
-
-                // Verify complete download if Content-Length was known
-                if (total > 0 && received < total) {
-                    throw new Error(`Incomplete stream (${received}/${total} bytes)`);
-                }
-
-                const out = new Uint8Array(received);
-                let offset = 0;
-                for (const chunk of chunks) {
-                    out.set(chunk, offset);
-                    offset += chunk.length;
-                }
-
-                await putCachedAsset(url, out.buffer);
-                return out.buffer;
-            } catch (err) {
-                clearTimeout(stallTimer);
-                if (attempt === maxRetries) {
-                    throw new Error(`Failed after ${maxRetries} retries: ${err.message}`);
-                }
-                await new Promise(res => setTimeout(res, 800 * attempt));
-            }
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            received += value.length;
+            if (onProgress) onProgress(received, total);
         }
+
+        const out = new Uint8Array(received);
+        let offset = 0;
+        for (const chunk of chunks) {
+            out.set(chunk, offset);
+            offset += chunk.length;
+        }
+
+        await putCachedAsset(url, out.buffer);
+        return out.buffer;
     }
 
     const assetJSON = async (name, onProgress) => JSON.parse(new TextDecoder().decode(await assetBin(name, onProgress)));
@@ -1529,7 +1479,7 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
         try {
             const cache = await caches.open(MODEL_CACHE_NAME);
             for (const id of state.availableModels) {
-                const hit = await cache.match(`models/${id}.bin`);
+                const hit = await cache.match(`${MODEL_BASE_URL}${id}.bin`);
                 if (hit) persisted[id] = true;
             }
         } catch (_) {}
