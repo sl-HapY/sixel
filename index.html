@@ -704,7 +704,7 @@
                 <div class="dropdown-wrap" id="modelDropdownWrap">
                     <button type="button" class="dropdown-trigger" id="modelDropdownTrigger" aria-expanded="false" aria-haspopup="listbox">
                         <span class="dropdown-trigger-left">
-                            <span class="dropdown-trigger-name" id="selectedModelLabel">Balanced · Recommended (M-P1)</span>
+                            <span class="dropdown-trigger-name" id="selectedModelLabel">Sixel-M-P1</span>
                         </span>
                         <span class="dropdown-trigger-right">
                             <span class="badge-pill" id="selectedModelStatus">Not Cached</span>
@@ -919,40 +919,141 @@
     <script>
     "use strict";
 
-    // ---------- Exact Inference Engine from mini-pixel-art ----------
+    // ---------- Resilient GitHub Pages Asset Loader (Range Resume + Stall Timeout + Cache API) ----------
+    const MODEL_CACHE_NAME = "sixel-models-v1";
+
     const b64 = s => {
         const bin = atob(s), a = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
         return a.buffer;
     };
 
-    async function assetBin(name, onProgress) {
+    async function getCachedAsset(url) {
+        if (!("caches" in window)) return null;
+        try {
+            const cache = await caches.open(MODEL_CACHE_NAME);
+            const resp = await cache.match(url);
+            if (!resp) return null;
+            return await resp.arrayBuffer();
+        } catch (_) {
+            return null;
+        }
+    }
+
+    async function putCachedAsset(url, buffer) {
+        if (!("caches" in window) || !buffer || buffer.byteLength === 0) return;
+        try {
+            const cache = await caches.open(MODEL_CACHE_NAME);
+            await cache.put(url, new Response(buffer.slice(0), {
+                headers: {
+                    "Content-Type": "application/octet-stream",
+                    "Content-Length": String(buffer.byteLength)
+                }
+            }));
+        } catch (_) {}
+    }
+
+    async function assetBin(name, onProgress, maxRetries = 6) {
         if (window.EMBED) {
             if (!(name in window.EMBED)) throw new Error("missing embedded asset " + name);
             return b64(window.EMBED[name]);
         }
-        const r = await fetch("models/" + name);
-        if (!r.ok) throw new Error(`models/${name}: HTTP ${r.status}`);
-        if (!onProgress || !r.body) return r.arrayBuffer();
 
-        const total = Number(r.headers.get("Content-Length")) || 0;
-        const reader = r.body.getReader();
+        const url = "models/" + name;
+
+        // 1. Check persistent browser cache first
+        const cached = await getCachedAsset(url);
+        if (cached) {
+            if (onProgress) onProgress(cached.byteLength, cached.byteLength);
+            return cached;
+        }
+
+        // 2. Resumable streaming fetch for GitHub Pages / Fastly CDN
         const chunks = [];
         let received = 0;
-        while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            chunks.push(value);
-            received += value.length;
-            onProgress(received, total);
+        let total = 0;
+
+        for (let attempt = 1; attempt <= maxRetries; attempt++) {
+            const controller = new AbortController();
+            let stallTimer = setTimeout(() => controller.abort(new Error("Stream stalled")), 10000);
+            const resetTimer = () => {
+                clearTimeout(stallTimer);
+                stallTimer = setTimeout(() => controller.abort(new Error("Stream stalled")), 10000);
+            };
+
+            try {
+                const headers = {};
+                if (received > 0) {
+                    headers["Range"] = `bytes=${received}-`;
+                }
+
+                const r = await fetch(url, {
+                    headers,
+                    signal: controller.signal,
+                    cache: "no-store"
+                });
+
+                if (!r.ok && r.status !== 206) {
+                    throw new Error(`models/${name}: HTTP ${r.status}`);
+                }
+
+                // If server ignored Range header and sent full 200 response, reset buffer
+                if (received > 0 && r.status === 200) {
+                    chunks.length = 0;
+                    received = 0;
+                }
+
+                if (r.status === 206) {
+                    const cr = r.headers.get("Content-Range");
+                    if (cr) {
+                        const match = cr.match(/\/(\d+)$/);
+                        if (match) total = Number(match[1]);
+                    }
+                } else {
+                    total = Number(r.headers.get("Content-Length")) || 0;
+                }
+
+                if (!r.body) {
+                    const buf = await r.arrayBuffer();
+                    clearTimeout(stallTimer);
+                    if (onProgress) onProgress(buf.byteLength, buf.byteLength);
+                    await putCachedAsset(url, buf);
+                    return buf;
+                }
+
+                const reader = r.body.getReader();
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    resetTimer();
+                    chunks.push(value);
+                    received += value.length;
+                    if (onProgress) onProgress(received, total);
+                }
+                clearTimeout(stallTimer);
+
+                // Verify complete download if Content-Length was known
+                if (total > 0 && received < total) {
+                    throw new Error(`Incomplete stream (${received}/${total} bytes)`);
+                }
+
+                const out = new Uint8Array(received);
+                let offset = 0;
+                for (const chunk of chunks) {
+                    out.set(chunk, offset);
+                    offset += chunk.length;
+                }
+
+                await putCachedAsset(url, out.buffer);
+                return out.buffer;
+            } catch (err) {
+                clearTimeout(stallTimer);
+                if (attempt === maxRetries) {
+                    throw new Error(`Failed after ${maxRetries} retries: ${err.message}`);
+                }
+                await new Promise(res => setTimeout(res, 800 * attempt));
+            }
         }
-        const out = new Uint8Array(received);
-        let offset = 0;
-        for (const chunk of chunks) {
-            out.set(chunk, offset);
-            offset += chunk.length;
-        }
-        return out.buffer;
     }
 
     const assetJSON = async (name, onProgress) => JSON.parse(new TextDecoder().decode(await assetBin(name, onProgress)));
@@ -1209,15 +1310,26 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
             const adapter = await navigator.gpu.requestAdapter();
             if (!adapter) return null;
             const dev = await adapter.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: Math.min(adapter.limits.maxStorageBufferBindingSize, 1 << 30), maxBufferSize: Math.min(adapter.limits.maxBufferSize, 1 << 30) } });
-            return new GPUBackbone(dev, m);
+            const inst = new GPUBackbone(dev, m);
+            await inst.initPipelines();
+            return inst;
         }
         constructor(dev, m) {
             this.dev = dev; this.m = m; this.cache = new Map();
-            const mk = code => dev.createComputePipeline({ layout: "auto", compute: { module: dev.createShaderModule({ code }), entryPoint: "main" } });
-            this.pMM = mk(WGSL_MM); this.pLN = mk(WGSL_LN); this.pSM = mk(WGSL_SOFTMAX);
             this.dummy = this.buf(new Float32Array(4), GPUBufferUsage.STORAGE);
             this.W = {};
             for (const [k, v] of Object.entries(m.P)) if (k.startsWith("blocks.")) this.W[k] = this.buf(v, GPUBufferUsage.STORAGE);
+        }
+        async initPipelines() {
+            const mk = code => this.dev.createComputePipelineAsync({
+                layout: "auto",
+                compute: { module: this.dev.createShaderModule({ code }), entryPoint: "main" }
+            });
+            [this.pMM, this.pLN, this.pSM] = await Promise.all([
+                mk(WGSL_MM),
+                mk(WGSL_LN),
+                mk(WGSL_SOFTMAX)
+            ]);
         }
         buf(data, usage) {
             const b = this.dev.createBuffer({ size: Math.max(16, data.byteLength), usage: usage | GPUBufferUsage.COPY_DST });
@@ -1365,6 +1477,7 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
     };
 
     const loaded = {};
+    const persisted = {};
     const downloading = {};
     const gpuFor = {};
 
@@ -1410,6 +1523,18 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
         if (cur) cur.outerHTML = icon;
     }
 
+    // Check which models are already in Cache Storage
+    async function scanCachedModels() {
+        if (!("caches" in window)) return;
+        try {
+            const cache = await caches.open(MODEL_CACHE_NAME);
+            for (const id of state.availableModels) {
+                const hit = await cache.match(`models/${id}.bin`);
+                if (hit) persisted[id] = true;
+            }
+        } catch (_) {}
+    }
+
     // Custom Model Dropdown & Per-Row Download
     function renderModelDropdown() {
         const menu = $("modelDropdownMenu");
@@ -1422,6 +1547,9 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
         if (loaded[state.selectedModel]) {
             pill.textContent = "Ready";
             pill.className = "badge-pill status-ok";
+        } else if (persisted[state.selectedModel]) {
+            pill.textContent = "Cached";
+            pill.className = "badge-pill status-ok";
         } else if (downloading[state.selectedModel]) {
             pill.textContent = "Downloading";
             pill.className = "badge-pill status-warn";
@@ -1433,8 +1561,8 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
         MODEL_CATALOG.forEach(item => {
             if (!state.availableModels.includes(item.id)) return;
             const isSelected = state.selectedModel === item.id;
-            const isCached = Boolean(loaded[item.id]);
-            const isBusy = Boolean(downloading[item.id]) && !isCached;
+            const isCached = Boolean(loaded[item.id] || persisted[item.id]);
+            const isBusy = Boolean(downloading[item.id]) && !loaded[item.id];
 
             const row = document.createElement("div");
             row.className = `model-row${isSelected ? " selected" : ""}`;
@@ -1510,6 +1638,7 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
             }
         }).then(async m => {
             loaded[name] = m;
+            persisted[name] = true;
             delete downloading[name];
             const cpuOnly = $("forcecpu").getAttribute("aria-checked") === "true";
             if (!cpuOnly && !(name in gpuFor)) {
@@ -1523,7 +1652,7 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
             }
             fill.style.width = "100%";
             stat.textContent = "100%";
-            label.textContent = `${name.toUpperCase()} cached`;
+            label.textContent = `${name.toUpperCase()} ready`;
             renderModelDropdown();
             setTimeout(() => {
                 if (Object.keys(downloading).length === 0) meter.classList.remove("show");
@@ -2194,6 +2323,7 @@ fn main(@builtin(global_invocation_id) g: vec3u) {
             if (!have.includes(state.selectedModel) && have.length > 0) {
                 state.selectedModel = have[0];
             }
+            await scanCachedModels();
             state.assetsReady = true;
             renderModelDropdown();
             checkCaption();
