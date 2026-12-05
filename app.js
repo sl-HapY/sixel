@@ -433,6 +433,7 @@ function grid(steps, tStop) {
 }
 async function generate(m, gpu, idsList, noises, steps, cfg, cfgA, tStop, onStep) {
     const n = idsList.length, useCfg = cfg !== 1 || cfgA !== 1;
+    const solid = solidModeOn();
     const condT = idsList.map(ids => textTokens(m, ids)), nullT = textTokens(m, nullIds(m.textLen));
     const txts = useCfg ? condT.concat(new Array(n).fill(nullT)) : condT;
     const zs = noises.map(z => Float32Array.from(z));
@@ -443,7 +444,10 @@ async function generate(m, gpu, idsList, noises, steps, cfg, cfgA, tStop, onStep
         for (let b = 0; b < n; b++) {
             const xc = out[b], z = zs[b], xu = useCfg ? out[n + b] : null, r = tn / t;
             for (let i = 0; i < 1024; i++) {
-                const x0 = useCfg ? xu[i] + (i < 768 ? cfg : cfgA) * (xc[i] - xu[i]) : xc[i];
+                let x0 = useCfg ? xu[i] + (i < 768 ? cfg : cfgA) * (xc[i] - xu[i]) : xc[i];
+                // Solid mode: نگه‌داشتن آلفای پیش‌بینی روی سمت مثبت در هر گام،
+                // تا کل مسیر تولید به‌سمت تصویر کاملاً مات حرکت کند (نه پُرکردن بعدی)
+                if (solid && i >= 768) x0 = Math.abs(x0) + 0.05;
                 z[i] = r * z[i] + (1 - r) * x0;
             }
         }

@@ -10,7 +10,7 @@
 - **Four models** — pick between size, speed and quality.
 - **Built-in pixel editor** — pencil, eraser, flood fill, eyedropper, HSV/HEX/RGB color picker, undo/redo, grid toggle.
 - **Export** — PNG per sprite, 16× PNG (256×256) and crisp SVG.
-- **Solid output mode** — fills every pixel with a palette colour (great for Minecraft-style texture blocks).
+- **Solid output mode** — the sampler itself is forced to generate a fully opaque image (the alpha prediction is clamped positive at every step), so the model fills the whole 16×16 frame instead of leaving a background — great for Minecraft-style texture blocks.
 - **Dark / light theme**, fully responsive, mobile bottom-sheet color picker.
 - **Offline-friendly** — downloaded models are cached in the browser's Cache Storage.
 
