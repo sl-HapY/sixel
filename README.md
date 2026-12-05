@@ -9,8 +9,8 @@
 - **Text to sprite** — 1 to 32 images per run, with WebGPU acceleration and an automatic CPU fallback.
 - **Four models** — pick between size, speed and quality.
 - **Built-in pixel editor** — pencil, eraser, flood fill, eyedropper, HSV/HEX/RGB color picker, undo/redo, grid toggle.
-- **Export** — PNG per sprite, 16× PNG (256×256) and crisp SVG.
-- **Solid output mode** — the sampler itself is forced to generate a fully opaque image (the alpha prediction is clamped positive at every step), so the model fills the whole 16×16 frame instead of leaving a background — great for Minecraft-style texture blocks.
+- **Export** — PNG per sprite, 16×16 PNG and crisp SVG.
+- **Fully opaque output** — the sampler is always forced to generate a fully opaque image (the alpha prediction is clamped positive at every step), so the model fills the whole 16×16 frame with no transparent background — great for Minecraft-style texture blocks.
 - **Dark / light theme**, fully responsive, mobile bottom-sheet color picker.
 - **Offline-friendly** — downloaded models are cached in the browser's Cache Storage.
 
@@ -98,6 +98,6 @@ Python inference (PyTorch) and ONNX are available in the upstream repository.
 
 ## Credits & License
 
-This project was built on the work of [anticpan/mini-pixel-art](https://github.com/anticpan/mini-pixel-art). The model architecture, weights, evaluation figures and much of the documentation above come from that project; Sixel adds the split front-end, the pixel editor, the model picker and a solid-output mode for texture blocks. Code and weights are MIT licensed — see the upstream [LICENSE](https://github.com/anticpan/mini-pixel-art/blob/main/LICENSE) and [NOTICE](https://github.com/anticpan/mini-pixel-art/blob/main/NOTICE).
+This project was built on the work of [anticpan/mini-pixel-art](https://github.com/anticpan/mini-pixel-art). The model architecture, weights, evaluation figures and much of the documentation above come from that project; Sixel adds the split front-end, the pixel editor, the model picker and always-opaque output for texture blocks. Code and weights are MIT licensed — see the upstream [LICENSE](https://github.com/anticpan/mini-pixel-art/blob/main/LICENSE) and [NOTICE](https://github.com/anticpan/mini-pixel-art/blob/main/NOTICE).
 
 The weights were trained from scratch on synthetic pixel-art data. This project is not affiliated with or endorsed by AnticPan.

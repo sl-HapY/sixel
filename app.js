@@ -455,11 +455,10 @@ async function generate(m, gpu, idsList, noises, steps, cfg, cfgA, tStop, onStep
     }
     return zs.map(decode);
 }
-// حالت Solid: به‌جای شفاف‌کردن پیکسل‌های کم‌آلفا، نزدیک‌ترین رنگ پالت به آنها داده می‌شود
-// مناسب ساخت تکسچر بلوک‌هایی که نباید پیکسل خالی داشته باشند
+// تولید همیشگی تصویر کاملاً مات: پیش‌بینی آلفا در هر گام روی سمت مثبت بسته می‌شود
+// تا کل قاب ۱۶×۱۶ بدون پس‌زمینه شفاف تولید شود (تکسچر بلوک)
 function solidModeOn() {
-    const sw = document.getElementById("solidMode");
-    return sw && sw.getAttribute("aria-checked") === "true";
+    return true;
 }
 function decode(z) {
     const tok = new Int32Array(256);
@@ -1173,20 +1172,13 @@ function selectTool(tool) {
     });
 }
 
-// Export PNG (16x) & SVG
+// Export PNG (16x16) & SVG
 function exportPNG16x() {
-    const out = document.createElement("canvas");
-    out.width = 256;
-    out.height = 256;
-    const octx = out.getContext("2d");
-    octx.imageSmoothingEnabled = false;
-    octx.drawImage(editorCanvas, 0, 0, 256, 256);
-
     const a = document.createElement("a");
-    a.download = "sixel-16x16-256px.png";
-    a.href = out.toDataURL("image/png");
+    a.download = "sixel-16x16.png";
+    a.href = editorCanvas.toDataURL("image/png");
     a.click();
-    toast("Exported 256×256 PNG", "success");
+    toast("Exported 16×16 PNG", "success");
 }
 
 function exportSVG() {
