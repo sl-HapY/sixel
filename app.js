@@ -433,7 +433,6 @@ function grid(steps, tStop) {
 }
 async function generate(m, gpu, idsList, noises, steps, cfg, cfgA, tStop, onStep) {
     const n = idsList.length, useCfg = cfg !== 1 || cfgA !== 1;
-    const solid = solidModeOn();
     const condT = idsList.map(ids => textTokens(m, ids)), nullT = textTokens(m, nullIds(m.textLen));
     const txts = useCfg ? condT.concat(new Array(n).fill(nullT)) : condT;
     const zs = noises.map(z => Float32Array.from(z));
@@ -444,10 +443,7 @@ async function generate(m, gpu, idsList, noises, steps, cfg, cfgA, tStop, onStep
         for (let b = 0; b < n; b++) {
             const xc = out[b], z = zs[b], xu = useCfg ? out[n + b] : null, r = tn / t;
             for (let i = 0; i < 1024; i++) {
-                let x0 = useCfg ? xu[i] + (i < 768 ? cfg : cfgA) * (xc[i] - xu[i]) : xc[i];
-                // Solid mode: نگه‌داشتن آلفای پیش‌بینی روی سمت مثبت در هر گام،
-                // تا کل مسیر تولید به‌سمت تصویر کاملاً مات حرکت کند (نه پُرکردن بعدی)
-                if (solid && i >= 768) x0 = Math.abs(x0) + 0.05;
+                const x0 = useCfg ? xu[i] + (i < 768 ? cfg : cfgA) * (xc[i] - xu[i]) : xc[i];
                 z[i] = r * z[i] + (1 - r) * x0;
             }
         }
@@ -455,16 +451,10 @@ async function generate(m, gpu, idsList, noises, steps, cfg, cfgA, tStop, onStep
     }
     return zs.map(decode);
 }
-// تولید همیشگی تصویر کاملاً مات: پیش‌بینی آلفا در هر گام روی سمت مثبت بسته می‌شود
-// تا کل قاب ۱۶×۱۶ بدون پس‌زمینه شفاف تولید شود (تکسچر بلوک)
-function solidModeOn() {
-    return true;
-}
 function decode(z) {
     const tok = new Int32Array(256);
-    const solid = solidModeOn();
     for (let i = 0; i < 256; i++) {
-        if (z[768 + i] < 0 && !solid) { tok[i] = 0; continue; }
+        if (z[768 + i] < 0) { tok[i] = 0; continue; }
         const r = z[i], g = z[256 + i], b = z[512 + i]; let best = 1e9, bi = 0;
         for (let k = 0; k < 4096; k++) {
             const dr = r - PALETTE[3 * k], dg = g - PALETTE[3 * k + 1], db = b - PALETTE[3 * k + 2], d = dr * dr + dg * dg + db * db;
