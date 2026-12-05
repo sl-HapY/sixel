@@ -451,10 +451,17 @@ async function generate(m, gpu, idsList, noises, steps, cfg, cfgA, tStop, onStep
     }
     return zs.map(decode);
 }
+// حالت Solid: به‌جای شفاف‌کردن پیکسل‌های کم‌آلفا، نزدیک‌ترین رنگ پالت به آنها داده می‌شود
+// مناسب ساخت تکسچر بلوک‌هایی که نباید پیکسل خالی داشته باشند
+function solidModeOn() {
+    const sw = document.getElementById("solidMode");
+    return sw && sw.getAttribute("aria-checked") === "true";
+}
 function decode(z) {
     const tok = new Int32Array(256);
+    const solid = solidModeOn();
     for (let i = 0; i < 256; i++) {
-        if (z[768 + i] < 0) { tok[i] = 0; continue; }
+        if (z[768 + i] < 0 && !solid) { tok[i] = 0; continue; }
         const r = z[i], g = z[256 + i], b = z[512 + i]; let best = 1e9, bi = 0;
         for (let k = 0; k < 4096; k++) {
             const dr = r - PALETTE[3 * k], dg = g - PALETTE[3 * k + 1], db = b - PALETTE[3 * k + 2], d = dr * dr + dg * dg + db * db;

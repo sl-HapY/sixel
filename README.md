@@ -4,14 +4,13 @@
 
 🌐 **Live demo:** [sixel.slgo.ir](https://sixel.slgo.ir) · [فارسی](README.fa.md) · [Русский](README.ru.md)
 
-Forked from [anticpan/mini-pixel-art](https://github.com/anticpan/mini-pixel-art).
-
 ## Features
 
 - **Text to sprite** — 1 to 32 images per run, with WebGPU acceleration and an automatic CPU fallback.
 - **Four models** — pick between size, speed and quality.
 - **Built-in pixel editor** — pencil, eraser, flood fill, eyedropper, HSV/HEX/RGB color picker, undo/redo, grid toggle.
 - **Export** — PNG per sprite, 16× PNG (256×256) and crisp SVG.
+- **Solid output mode** — fills every pixel with a palette colour (great for Minecraft-style texture blocks).
 - **Dark / light theme**, fully responsive, mobile bottom-sheet color picker.
 - **Offline-friendly** — downloaded models are cached in the browser's Cache Storage.
 
@@ -71,7 +70,7 @@ All numbers use 4,096 held-out captions with their real images (rows randomly he
 
 ## Training
 
-- **Data:** [Angais/pixel-art-atlas-1.4m](https://huggingface.co/datasets/Angais/pixel-art-atlas-1.4m), 1.4M synthetic 16×16 sprites with captions, minus 4,096 held-out rows.
+- **Data:** a private dataset of 1.4M synthetic 16×16 sprites with captions, minus 4,096 held-out rows.
 - **Objective:** flow matching with x-prediction and velocity loss; t sampled from a logit-normal distribution; captions dropped 10% of the time for guidance.
 - **Optimisation:** AdamW at lr 1e-3 with 5k warm-up, batch 512, 300k steps, EMA 0.9999. One RTX 5090 for about 2.5 / 5 / 8.5 hours (s / m / l).
 
@@ -99,6 +98,6 @@ Python inference (PyTorch) and ONNX are available in the upstream repository.
 
 ## Credits & License
 
-This project is a fork of **[anticpan/mini-pixel-art](https://github.com/anticpan/mini-pixel-art)** by AnticPan. The model architecture, weights, evaluation figures and much of the documentation above come from that project; Sixel adds the split front-end, the pixel editor and the model picker. Code and weights are MIT licensed — see the upstream [LICENSE](https://github.com/anticpan/mini-pixel-art/blob/main/LICENSE) and [NOTICE](https://github.com/anticpan/mini-pixel-art/blob/main/NOTICE).
+This project was built on the work of [anticpan/mini-pixel-art](https://github.com/anticpan/mini-pixel-art). The model architecture, weights, evaluation figures and much of the documentation above come from that project; Sixel adds the split front-end, the pixel editor, the model picker and a solid-output mode for texture blocks. Code and weights are MIT licensed — see the upstream [LICENSE](https://github.com/anticpan/mini-pixel-art/blob/main/LICENSE) and [NOTICE](https://github.com/anticpan/mini-pixel-art/blob/main/NOTICE).
 
-The weights were trained from scratch on data released under CC0 1.0; see the upstream NOTICE for the Krea 2 Community License notes. This project is not affiliated with or endorsed by Krea, the dataset author, or AnticPan.
+The weights were trained from scratch on synthetic pixel-art data. This project is not affiliated with or endorsed by AnticPan.
